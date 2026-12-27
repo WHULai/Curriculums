@@ -1,0 +1,71 @@
+\clearpage
+\phantomsection\label{scope}
+\addcontentsline{toc}{chapter}{逐题查课件与笔试练习范围}
+\noindent{\Large\bfseries\color{myexampleti} 逐题查课件（一）　控制与传感}\hfill{\small\hyperref[guide]{返回索引}}\par\medskip
+\noindent 点题号看图解。页码指老师课件中的位置。题目沿用讲义的知识点，换数、简化成一根轴和增加验算都是为了练手。表中建议根据两次复习提示整理，不能据此断定考试题目或分值。\par\medskip
+\picthree{3.0}{5-gear}{5-rcc}{2-quad}{A1 哪边是电机？B6 哪个零件在让位？F3 谁先出现上升沿？第5章第11、61页和第2章第15张。}
+\medskip
+{\fontsize{10.4pt}{13.5pt}\selectfont\renewcommand{\arraystretch}{1.32}
+\noindent\begin{tabularx}{\linewidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+\toprule 题号 & 章 & 页或幻灯片 & 这一题先练到哪一步\\\midrule
+\hyperref[ans:A1]{\textbf{A1}} & 5 & 11–12 & 按原题取惯量上下限。用并列公式折算摩擦，只有负载项乘传动比的平方。\\
+\hyperref[ans:A2]{\textbf{A2}} & 5 & 10–14 & 认四个电机方程，消电流、取零初值、忽略电感。最后从电机轴换到关节轴。\\
+\hyperref[ans:A3]{\textbf{A3}} & 5 & 15、17–19 & 按课件接误差反馈。求目标通道时去掉扰动，求扰动通道时令目标为零。\\
+\hyperref[ans:A4]{\textbf{A4}} & 5 & 20–22 & 先用共振频率定上限，再配二阶分母，辨认欠阻尼、临界阻尼和过阻尼。\\
+\hyperref[ans:A5]{\textbf{A5}} & 5 & 23–26 & 阶跃求最终角度，斜坡求剩余角度差。始终沿用第17页那张图。\\
+\midrule
+\hyperref[ans:B1]{\textbf{B1}} & 5 & 27–32、66、72 & 静止时只剩弹簧项。用二阶系统算临界阻尼，写阻抗时说清分母是位移还是速度。\\
+\hyperref[ans:B2]{\textbf{B2}} & 5 & 72–73、76、83 & 由运动偏差算期望力。第76页是目标减实际，先判断力的方向。\\
+\hyperref[ans:B3]{\textbf{B3}} & 5 & 82、84–86 & 由力算运动。按第85页的先后顺序换数练两轮，第二次要使用刚更新的状态。\\
+\hyperref[ans:B4]{\textbf{B4}} & 5 & 58、62 & 使用课件给的位移和力变换，按顺序代入算关节力矩和刚度。\\
+\hyperref[ans:B5]{\textbf{B5}} & 5 & 89–95 & 法向控力、切向控位置。会填两个互补的选择矩阵并说出接触前后的变化。\\
+\hyperref[ans:B6]{\textbf{B6}} & 5 & 59–62、83–86 & 机械弹性看结构，主动控制看输入输出。用一句话解释选用理由。\\
+\midrule
+\hyperref[ans:F1]{\textbf{F1}} & 2 & 4–5、7、23 & 看被测对象。关节状态属于内部，工件与接触属于外部。\\
+\hyperref[ans:F2]{\textbf{F2}} & 2 & 11–12 & 认码道，先算一圈有几格，再算一格多少度。读数按题目给出的编码规则。\\
+\hyperref[ans:F3]{\textbf{F3}} & 2 & 14–15 & 看 A、B 先后辨向，Z 找参考点。按给定计数方式求转角，转速由时间换算。\\
+\hyperref[ans:F4]{\textbf{F4}} & 2 & 17–22 & 说清沿轴的三个力和绕轴的三个力矩，分清关节测量与腕部测量。\\
+\hyperref[ans:F5]{\textbf{F5}} & 2 & 23–31 & 从工作原理选传感器。读第25张的往返路径，用题给声速和时间算单程距离。\\
+\bottomrule
+\end{tabularx}\par}
+\medskip
+\begin{focusbox}{怎样跟课件一起用}
+看不懂时先沿原图找输入、输出，再读符号。A2、B2、B3 和 B5 可以用手挡住公式，试着讲出信号从哪里来、到哪里去。传感题先说测什么，再说怎么测。下一页是视觉、标定和图像处理。
+\end{focusbox}
+\clearpage
+\phantomsection\label{scope2}
+
+\noindent{\Large\bfseries\color{myexampleti} 逐题查课件（二）　视觉与图像}\hfill{\small\hyperref[guide]{返回索引}}\par\medskip
+\noindent 第3章主要看系统、成像、相机选型和标定，第4章主要看像素运算和分割。C5 的出处单列，避免把教材的计算要求带进课件题。\par\medskip
+\picthree{2.7}{3-connector}{03-calibration-poses}{4-shape}{C4 视野横向要覆盖多宽？D5 棋盘的倾角变了吗？E6 哪一格是锚点？第3章第21、123页和第4章第88页。}
+\medskip
+{\fontsize{10pt}{13pt}\selectfont\renewcommand{\arraystretch}{1.26}
+\noindent\begin{tabularx}{\linewidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+\toprule 题号 & 章 & 页或幻灯片 & 这一题先练到哪一步\\\midrule
+\hyperref[ans:C1]{\textbf{C1}} & 2、3 & 33／10、88–95 & 从相机到执行器说清各环节，分辨计数、定位、测量和检测。\\
+\hyperref[ans:C2]{\textbf{C2}} & 3 & 16–17、99、101 & 从检测目标选光源。量轮廓靠明暗边界，找划痕靠散射光。\\
+\hyperref[ans:C3]{\textbf{C3}} & 3 & 45、47–48 & 区分帧率和曝光时间，说明逐行曝光为什么拍歪、曝光过长为什么拍糊。\\
+\hyperref[ans:C4]{\textbf{C4}} & 3 & 51–52 & 用正负 0.25 毫米的公差求采样间距，再算横竖像素数。\\
+\hyperref[ans:C5]{\textbf{C5}} & 提示 & 老师点名 & 判断有无视觉纠偏，区分两种反馈量。见作业第5题，图取自教材。\\
+\midrule
+\hyperref[ans:D1]{\textbf{D1}} & 3 & 105–112 & 世界点先旋转、平移，再除深度，换像素并加主点。分清内参和外参。\\
+\hyperref[ans:D2]{\textbf{D2}} & 3 & 109–112 & 像点决定方向。已知深度后，用投影公式反算实际距离。\\
+\hyperref[ans:D3]{\textbf{D3}} & 3 & 113–117 & 认径向和偏心畸变。给定径向系数时算偏移，判断矫正方向。\\
+\hyperref[ans:D4]{\textbf{D4}} & 3 & 118、120–121 & 一对点列横纵两式。分清矩阵元素数、每点方程数和最少点对数。\\
+\hyperref[ans:D5]{\textbf{D5}} & 3 & 118–119、123 & 看棋盘照片，说明怎样取对应点、为什么改变倾角、哪些参数共用。\\
+\hyperref[ans:D6]{\textbf{D6}} & 3 & 118–119、122 & 镜头畸变明显时为何用非线性模型？能说出三类标定参数。\\
+\midrule
+\hyperref[ans:E1]{\textbf{E1}} & 4 & 19–26、39–43 & 逐像素拉伸、截断、相减、乘掩膜，先读清取绝对值和阈值的要求。\\
+\hyperref[ans:E2]{\textbf{E2}} & 4 & 32–34 & 按灰度数频数，累加后映射，合并落到同一灰度的频数。取整方式看题干。\\
+\hyperref[ans:E3]{\textbf{E3}} & 4 & 44–58 & 反查原图位置，最近邻取最近一格，双线性按距离先横后纵插值。\\
+\hyperref[ans:E4]{\textbf{E4}} & 4 & 66–75 & 第71页序列按窗口排序。二维题对比均值、中值、给定的高斯权重。\\
+\hyperref[ans:E5]{\textbf{E5}} & 4 & 103–107 & 用第105页模板算两个 Sobel 分量、绝对值之和与拉普拉斯响应。\\
+\hyperref[ans:E6]{\textbf{E6}} & 4 & 85–97 & 认准锚点画腐蚀、膨胀。开运算用第95页例图，同一图另练闭运算。\\
+\hyperref[ans:E7]{\textbf{E7}} & 4 & 110–115 & 按分组算比例、均值、类间方差，选最大者。灰度等于阈值时看题设。\\
+\hyperref[ans:E8]{\textbf{E8}} & 4 & 119–121 & 把第121页原图分成四块。用标准差判断分裂，再比较相邻均值。\\
+\bottomrule
+\end{tabularx}\par}
+\medskip
+\begin{focusbox}{怎样分配手算时间}
+先把 C4、D1、D4 和 E 组的关键步骤在纸上写一遍。遇到同一知识点有不同约定时，以题给的模板方向、取整方法和阈值条件为准。
+\end{focusbox}

@@ -1,18 +1,21 @@
-\chapter*{控制部分课后作业精解}
+\clearpage
+\noindent{\huge\bfseries 控制部分课后作业精解}\par\medskip
 \phantomsection
 \addcontentsline{toc}{chapter}{控制部分课后作业精解}
 \label{hw:robot-control}
 \markboth{控制部分课后作业精解}{控制部分课后作业精解}
 
-依据《控制部分 课后作业》，按编号讲解第1至5题，再解析嵌在文档中的五道教材题（《机器人学：建模、控制与视觉》印刷页262--263、280）。第1至4题的仿真采用本册选定的模型参数，源码为 \texttt{scripts/control\_homework.m}，用 MATLAB 自带的 \texttt{ode45} 和绘图函数即可复现。图中的反馈量、符号和数值按各题说明取用。
+\noindent 第1至4题用本册选定的参数。可在 MATLAB 中运行 \texttt{scripts/control\_homework.m} 复现。附题来自《机器人学：建模、控制与视觉》印刷页 262--263、280。
 
 \noindent\textbf{题目索引}　\hyperref[hw:control-1]{1. PID}　\hyperref[hw:control-2]{2. 单关节位置反馈}　\hyperref[hw:control-3]{3. 阻抗}　\hyperref[hw:control-4]{4. 力/位混合}　\hyperref[hw:control-5]{5. 视觉伺服}\\
 \phantom{\textbf{题目索引}　}\hyperref[hw:control-9-1]{9.1}　\hyperref[hw:control-9-4]{9.4}　\hyperref[hw:control-9-10]{9.10}　\hyperref[hw:control-9-15]{9.15}　\hyperref[hw:control-10-3]{10.3}
 
 \section*{第1题　用二阶对象比较 PID 参数}
+\addcontentsline{toc}{section}{第1题　用二阶对象比较 PID 参数}
 \label{hw:control-1}
 \qs{题意}{选一个二阶开环系统，在 MATLAB/Simulink 中仿真 PID 控制，讨论三个增益 $K_P,K_I,K_D$ 对响应的影响。}
-\textbf{建模与控制律}　取 $G(s)=1/(s^2+2s+4)$，即 $\ddot x+2\dot x+4x=u$。以 $e=r-x$，理想并联 PID 写成 $u=K_Pe+K_I\int e\,\mathrm dt+K_D\dot e$。在单位负反馈、零初值下，闭环为
+\input{chapters/basics/PID}
+\howto{1}{分清 PID 的三项}比例项看当前差多少，积分项累积过去的偏差，微分项看偏差改变多快。取 $G(s)=1/(s^2+2s+4)$，即 $\ddot x+2\dot x+4x=u$。以 $e=r-x$，理想并联 PID 写成 $u=K_Pe+K_I\int e\,\mathrm dt+K_D\dot e$。零初值下 $C=K_P+K_I/s+K_Ds$。将 $X=GC(R-X)$ 中的输出移到同侧，得 $X/R=GC/(1+GC)$，分子分母同时乘 $s(s^2+2s+4)$ 得
 \[
   \frac{X}{R}=\frac{K_Ds^2+K_Ps+K_I}{s^3+(2+K_D)s^2+(4+K_P)s+K_I}.
 \]
@@ -22,7 +25,19 @@
 \]
 $K_I=0$ 时闭环化简为二阶，按二阶分母判稳。无积分的稳定闭环对单位阶跃有 $x_{\mathrm{ss}}=K_P/(4+K_P)$，有积分且稳定时 $x_{\mathrm{ss}}=1$。
 
-\textbf{仿真读数与解释}　零初值，参考为 $1\,\mathrm m$，按 $0.01\,\mathrm s$ 采样输出。峰值是 $0$ 至 $12\,\mathrm s$ 的最大采样值。
+\howto{2}{每次只换一个增益来读图}零初值，参考为 $1\,\mathrm m$，按 $0.01\,\mathrm s$ 采样输出。峰值是 $0$ 至 $12\,\mathrm s$ 的最大采样值。
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=14cm,height=4.4cm,xmin=0,xmax=6,ymin=0,ymax=1.4,ytick={0,.5,.75,1,1.3},
+ axis lines=left,grid=major,grid style={black!9},ticklabel style={font=\footnotesize},
+ ylabel={位置/m},xlabel={时间/s},legend style={font=\footnotesize,draw=none,fill=none,at={(1.01,.5)},anchor=west}]
+ \addplot[thick,gray,dashed,no marks] table[x=t,y=P4] {img/pid-responses.dat};\addlegendentry{P（4）}
+ \addplot[thick,myb,no marks] table[x=t,y=P12] {img/pid-responses.dat};\addlegendentry{P（12）}
+ \addplot[thick,myr,no marks] table[x=t,y=PI] {img/pid-responses.dat};\addlegendentry{PI}
+ \addplot[thick,violet,densely dotted,no marks] table[x=t,y=PD] {img/pid-responses.dat};\addlegendentry{PD}
+ \addplot[thick,myexampleti,no marks] table[x=t,y=PID] {img/pid-responses.dat};\addlegendentry{PID}
+\end{axis}\end{tikzpicture}
+\end{center}
 \begin{center}
 \small
 \begin{tabular}{@{}lrrrrr@{}}
@@ -37,16 +52,22 @@ PID & 12 & 8 & 6 & 1.0277 & 1.0000 \\
 \bottomrule
 \end{tabular}
 \end{center}
+\noindent 先核对前两行的终值 $4/(4+4)=0.5$ 和 $12/(4+12)=0.75$。再把第 2 行与第 3、4 行分别比较。
 \begin{itemize}[nosep]
   \item $K_P$ 增大，当下误差产生更大的驱动，二阶模型的自然频率 $\sqrt{4+K_P}$ 增大，静差减小。在本例阻尼系数固定的前两行，阻尼比随之降低，峰值增大。
   \item $K_I$ 累积误差，闭环稳定且无持续饱和时消除常值参考的静差。积分引入额外动态，本例 PI 的峰值增大。积分增益过大可使 Routh 条件失效。
   \item $K_D$ 对快速运动提供制动。本例 PD 的分母是 $s^2+8s+16=(s+4)^2$，临界阻尼且无超调。PD 仍有静差；PID 与 PI 比较时，$K_D$ 降低了峰值。实际微分需考虑测量噪声和滤波。
 \end{itemize}
 
+\clearpage
 \section*{第2题　机械臂单关节位置反馈}
+\addcontentsline{toc}{section}{第2题　机械臂单关节位置反馈}
 \label{hw:control-2}
 \qs{题意}{推导机械臂单关节位置反馈，画控制框图、求闭环传递函数，并在 MATLAB/Simulink 中仿真验证。}
-按第\ref{ch:robot-control}章的电枢与电机轴模型，取 $L_a\approx0$、$\gamma=R_a f_{\mathrm{eff}}+k_a k_b$、$n=\theta_L/\theta_m$。用角速度负反馈 $u_a=[k_p(r-\theta_L)-k_v\dot\theta_L]/n$，其信号流如下。电机反电势内反馈已包含在 $G(s)$ 的 $\gamma$ 中。
+\noindent 本题沿用 \hyperref[ans:A2]{A2 的符号和原图}。先在 \hyperref[ans:A3]{A3} 学会合并回路，实验读数再与 \hyperref[ans:A5]{A5} 的静差核对。
+\picwide{3.8}{5-disturbance}{第5章讲义第19页。先找到外扰接入点，再看图下方的反馈线。下图按本题把速度单独反馈。}
+\howto{1}{看清速度从哪里取出}
+按\hyperref[ans:A2]{A2 的电枢与电机轴模型}，取 $L_a\approx0$、$\gamma=R_a f_{\mathrm{eff}}+k_a k_b$、$n=\theta_L/\theta_m$。用角速度负反馈 $u_a=[k_p(r-\theta_L)-k_v\dot\theta_L]/n$，其信号流如下。电机反电势内反馈已包含在 $G(s)$ 的 $\gamma$ 中。
 
 \begin{center}
 \begin{tikzpicture}[>=Latex, font=\small, block/.style={draw, rounded corners=1pt, align=center, minimum height=7mm}, sum/.style={draw, circle, inner sep=1pt}]
@@ -72,19 +93,23 @@ PID & 12 & 8 & 6 & 1.0277 & 1.0000 \\
 \end{tikzpicture}
 \end{center}
 
-位置与扰动共同作用时，电枢平衡给出
+\howto{2}{先处理电机端，再接控制器}位置与扰动共同作用时，消去电流所得的电机方程为
 \[
 R_aJ_{\mathrm{eff}}\ddot\theta_L+\gamma\dot\theta_L=n k_a u_a-nR_a d_m.
 \]
-代入控制律后分别令扰动或参考为零，得到两条通道
+\noindent 用控制律替换 $nu_a$。等式右边的 $-k_a k_p\theta_L$ 和 $-k_a k_v\dot\theta_L$ 都移到左边，因此
+\[
+ R_aJ_{\rm eff}\ddot\theta_L+(\gamma+k_ak_v)\dot\theta_L+k_a k_p\theta_L=k_a k_p r-nR_ad_m .
+\]
+\noindent 把左侧的二阶、一阶导数分别换为 $s^2$ 和 $s$。分别令扰动或参考为零，得到两条通道。
 \[
 \frac{\Theta_L}{R}=\frac{k_a k_p}{D(s)},\qquad
 \frac{\Theta_L}{D_m}=-\frac{nR_a}{D(s)},\qquad
 D(s)=R_aJ_{\mathrm{eff}}s^2+(\gamma+k_a k_v)s+k_a k_p.
 \]
-设置 $k_v=0$ 得纯位置反馈。若题目将速度反馈量改为 $\dot e$，参考通道的分子应改为 $k_a(k_p+k_vs)$，可对照讲义的单关节框图。
+设置 $k_v=0$ 得纯位置反馈。若题目将速度反馈量改为 $\dot e$，参考通道的分子应改为 $k_a(k_p+k_vs)$，见\hyperref[ans:A3]{A3 的单关节框图}。
 
-\textbf{仿真验证}　沿用本章增益例题，取 $R_a=2$、$J_{\mathrm{eff}}=0.02$、$\gamma=0.11$、$k_a=0.1$、$n=1/40$、$k_p=6.4$。角度从静止跟踪 $1\,\mathrm{rad}$，在 $3\,\mathrm s$ 加入 $0.5\,\mathrm{N\,m}$ 的电机侧恒定阻力矩。
+\howto{3}{先看加扰前的峰值，再看加扰后的终值}沿用\hyperref[ans:A4]{A4 的增益}，取 $R_a=2$、$J_{\mathrm{eff}}=0.02$、$\gamma=0.11$、$k_a=0.1$、$n=1/40$、$k_p=6.4$。角度从静止跟踪 $1\,\mathrm{rad}$，在 $3\,\mathrm s$ 加入 $0.5\,\mathrm{N\,m}$ 的电机侧恒定阻力矩。
 \begin{center}
 \small
 \begin{tabular}{@{}lrrr@{}}
@@ -98,18 +123,23 @@ D(s)=R_aJ_{\mathrm{eff}}s^2+(\gamma+k_a k_v)s+k_a k_p.
 \end{center}
 两组最终都趋向 $1-nR_a(0.5)/(k_ak_p)=0.9609375\,\mathrm{rad}$。速度反馈改变过渡过程，恒定扰动时速度归零，因此两组稳态误差相同。
 
+\clearpage
 \section*{第3题　关节空间与笛卡尔空间的阻抗控制}
+\addcontentsline{toc}{section}{第3题　关节空间与笛卡尔空间的阻抗控制}
 \label{hw:control-3}
 \qs{题意}{分别设计关节空间和笛卡尔空间阻抗控制，推导模型与控制器，画信号流程并仿真。}
+\input{chapters/basics/control}
+\lookat{3.65}{05-impedance-model}{先决定偏差在哪里量}{关节空间用转角、力矩配对，笛卡尔空间的平移用位移、力配对。两个空间都先求希望的加速度，再让真实机器人执行。\creditline{第5章讲义第69页。}}
 约定 $f_{\mathrm{ext}}$ 为环境施给机器人的广义力，$\tau_{\mathrm{ext}}=J^{\mathsf T}f_{\mathrm{ext}}$。机器人模型为 $M(q)\ddot q+h(q,\dot q)=\tau+\tau_{\mathrm{ext}}$。以下用可测或可估的外力和理想逆动力学整形，先规定外力引起多少偏移，再求驱动转矩。
 
-\textbf{关节空间}　定义 $\Delta q=q-q_d$，要求 $M_{dq}\Delta\ddot q+B_{dq}\Delta\dot q+K_{dq}\Delta q=\tau_{\mathrm{ext}}$。解得目标关节加速度
+\howto{1}{先在关节空间计算}定义 $\Delta q=q-q_d$，要求 $M_{dq}\Delta\ddot q+B_{dq}\Delta\dot q+K_{dq}\Delta q=\tau_{\mathrm{ext}}$。解得目标关节加速度
 \[
  a_q=\ddot q_d+M_{dq}^{-1}(\tau_{\mathrm{ext}}-B_{dq}\Delta\dot q-K_{dq}\Delta q).
 \]
 用 $\tau=M(q)a_q+h-\tau_{\mathrm{ext}}$，代回机器人动力学得 $\ddot q=a_q$，所以期望阻抗式成立。
+\checkstep{把控制器代入后，右边变为 $M a_q+h-\tau_{\rm ext}+\tau_{\rm ext}$。两项外力矩抵消，再减 $h$、左乘 $M^{-1}$，就能看清为什么得到目标加速度。}
 
-\textbf{笛卡尔空间}　定义 $\Delta x=x-x_d$，要求 $M_{dx}\Delta\ddot x+B_{dx}\Delta\dot x+K_{dx}\Delta x=f_{\mathrm{ext}}$，则
+\howto{2}{再把要求放在末端}定义 $\Delta x=x-x_d$，要求 $M_{dx}\Delta\ddot x+B_{dx}\Delta\dot x+K_{dx}\Delta x=f_{\mathrm{ext}}$，则
 \[
  a_x=\ddot x_d+M_{dx}^{-1}(f_{\mathrm{ext}}-B_{dx}\Delta\dot x-K_{dx}\Delta x).
 \]
@@ -130,29 +160,60 @@ D(s)=R_aJ_{\mathrm{eff}}s^2+(\gamma+k_a k_v)s+k_a k_p.
 \end{tikzpicture}
 \end{center}
 
+\clearpage
+\noindent{\large\bfseries\color{myexampleti} 第3题续\quad 两种阻抗在恒力下会停在哪里？}\par
+\lookat{4.1}{5-assistloop}{先手算终值，再检查仿真}{上肢助力时，外力使关节偏离参考。若外力维持不变并且已经停稳，加速度和速度都为零。与 B1 相同，此时只有刚度决定偏移。\creditline{第5章讲义第72页。}}
 \textbf{两自由度仿真}　取局部耦合模型 $x=Jq$、$h=H\dot q$，参考为零，施加阶跃外力 $f_{\mathrm{ext}}=(4,-2)^{\mathsf T}\,\mathrm N$。物理模型用
 \[
  M=\begin{bmatrix}2&0.35\\0.35&1.2\end{bmatrix},\quad
  H=\begin{bmatrix}0.4&0.05\\0.05&0.3\end{bmatrix},\quad
  J=\begin{bmatrix}1&0.4\\-0.25&1.1\end{bmatrix}.
 \]
-按“惯量、阻尼、刚度”顺序，关节空间对角元分别取 $(1.5,1)$、$(6,4)$、$(6,4)$，笛卡尔空间取 $(2,1)$、$(8,6)$、$(8,9)$。两种设计各分量均临界阻尼。由 $J^{\mathsf T}f_{\mathrm{ext}}=(4.5,-0.6)^{\mathsf T}$，预期 $q(\infty)=(0.75,-0.15)^{\mathsf T}\,\mathrm{rad}$，而笛卡尔设计的 $x(\infty)=(0.5,-2/9)^{\mathsf T}\,\mathrm m$。仿真在 $6\,\mathrm s$ 分别得到 $(0.7499,-0.1500)^{\mathsf T}$ 和 $(0.5000,-0.2222)^{\mathsf T}$。改变虚拟刚度可直接改变稳态偏移，惯量与阻尼主要改变过渡过程。
+按“惯量、阻尼、刚度”顺序，关节空间对角元分别取 $(1.5,1)$、$(6,4)$、$(6,4)$，笛卡尔空间取 $(2,1)$、$(8,6)$、$(8,9)$。每个方向都有 $B=2\sqrt{MK}$，例如 $2\sqrt{1.5(6)}=6$，所以均为临界阻尼。
+\howto{3}{若规定的是关节刚度，先把外力换成关节力矩}取转置后，用第一行和第二行各算一次点积。
+\[
+ J^{\mathsf T} f_{\rm ext}=
+ \begin{bmatrix}1&-0.25\\0.4&1.1\end{bmatrix}
+ \begin{bmatrix}4\\-2\end{bmatrix}
+ =\begin{bmatrix}4+0.5\\1.6-2.2\end{bmatrix}
+ =\begin{bmatrix}4.5\\-0.6\end{bmatrix}.
+\]
+\noindent 参考为零，停稳后 $K_{dq}q=\tau_{\rm ext}$。所以 $q_1=4.5/6=0.75$，$q_2=-0.6/4=-0.15$。
+\howto{4}{若规定的是末端刚度，直接用末端力}停稳后 $K_{dx}x=f_{\rm ext}$，两行分别给出 $x_1=4/8=0.5$、$x_2=-2/9\approx-0.2222$。
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+比较量 & 手算终值 & 仿真在 $6\,\mathrm s$ 的读数\\
+\midrule
+关节设计的 $q$（rad）& $(0.75,-0.15)$ & $(0.7499,-0.1500)$\\
+末端设计的 $x$（m）& $(0.5,-2/9)$ & $(0.5000,-0.2222)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\trap{两行结果的单位不同。若要比较两种控制下的末端位置，把第一行再乘 $J$，得 $(0.69,-0.3525)^{\mathsf T}\,\mathrm m$。}
 
 \nt{讲义第87页还给出 RPY 方向和六维笛卡尔阻抗设计提示。六维任务将平移与局部旋转误差统一表达在选定的坐标系，以同一坐标系的力和力矩构成广义力，并使用六行任务雅可比。旋转误差可由相对旋转矩阵的对数或轴角给出。若使用 RPY 坐标，通常需用速率变换矩阵将三个角的导数换算为角速度，并避开表示奇异点。}
 
+\clearpage
 \section*{第4题　机械臂一般力/位置混合控制}
+\addcontentsline{toc}{section}{第4题　机械臂一般力/位置混合控制}
 \label{hw:control-4}
 \qs{题意}{从机械臂动力学和环境约束出发，设计一般力/位置混合控制器，画框图并进行仿真。}
-定义 $F_e$ 为机器人施于环境、在约束坐标系中表示的力/力矩，环境以反号作用在机器人上。令 $J_c$ 为该坐标系的雅可比，有
+\picwide{4.4}{5-hybrid}{第5章讲义第94页。跟着两条支路读，先各算各的指令，用互补矩阵选方向，最后汇合。}
+\noindent 用 \hyperref[ans:B5]{B5} 的擦墙动作来读图。$S_p$ 只让沿墙方向的位置要求通过，$S_f$ 只让压向墙的力要求通过。$F_d-F_e$ 表示压力还差多少，$B_f$ 使压入过程不至于太快。下标 $c$ 提醒我们，坐标轴已经对齐接触面。
+\howto{1}{先约定力的方向}
+定义 $F_e$ 为机器人施于环境、在约束坐标系中表示的力/力矩，环境以反号作用在机器人上，即上题的 $f_{\mathrm{ext}}=-F_e$（同系同点）。令 $J_c$ 为该坐标系的雅可比，有
 \[
  M\ddot q+h=\tau-J_c^{\mathsf T}F_e,\qquad
  \ddot x_c=J_c\ddot q+\dot J_c\dot q.
 \]
+\howto{2}{把两条支路都换成加速度}
 以 $S_p$、$S_f=I-S_p$ 选出位置和力控制方向。位置支路用 $a_p=\ddot x_d+K_v(\dot x_d-\dot x_c)+K_p(x_d-x_c)$。对已建立柔性接触的法向方向，令 $F_d$ 为目标作用力，取 $F_u=F_d+K_f(F_d-F_e)-B_f\dot x_c$。以期望正定惯量 $M_f$（在约束坐标系中取对角阵）定义 $a_f=M_f^{-1}(F_u-F_e)$，即在法向用虚拟质量响应主动作用力与实测接触反力之差。投影并计算力矩
 \[
  a_c=S_p a_p+S_f a_f,\qquad
  \tau=MJ_c^\#(a_c-\dot J_c\dot q)+h+J_c^{\mathsf T}F_e.
 \]
+\howto{3}{代回检验正负号}控制律中的 $+J_c^{\mathsf T}F_e$ 恰好抵消模型里的负项。
 当 $J_c$ 满行秩且模型精确时，代回可得 $\ddot x_c=a_c$。位置方向得到跟踪误差二阶方程；法向误差动态由所选力支路和环境模型共同决定。若约束坐标系运动，速度和加速度换算需计入其运动引起的额外项；这里的约束轴固定于环境。
 
 \begin{center}
@@ -179,7 +240,16 @@ D(s)=R_aJ_{\mathrm{eff}}s^2+(\gamma+k_a k_v)s+k_a k_p.
 \end{tikzpicture}
 \end{center}
 
-\textbf{仿真验证}　用第3题的局部两自由度模型，在约束系中设 $x_c=(x_t,x_n)^{\mathsf T}$。切向设 $S_p=\operatorname{diag}(1,0)$，$x_{d,t}=0.2\,\mathrm m$，$K_{p,t}=16$、$K_{v,t}=8$。法向设 $S_f=\operatorname{diag}(0,1)$，从平面接触边界出发，令 $f_e=k_e\max(x_n,0)$、$k_e=50\,\mathrm{N/m}$，取 $f_d=5\,\mathrm N$、$m_f=1\,\mathrm{kg}$、$k_f=1$、$b_f=20\,\mathrm{N\,s/m}$。进入接触后由 $f_e=k_ex_n$ 代入法向方程得到
+\clearpage
+\noindent{\large\bfseries\color{myexampleti} 第4题续\quad 一个方向走轨迹，一个方向压住平面}\par
+\picwide{3.85}{05-peg-in-hole}{第5章讲义第47页。入孔过程中，接近、接触、对准和插入的可动方向不同，每次都要重判约束。}
+\noindent\textbf{仿真验证}　用第3题的局部两自由度模型，在约束系中设 $x_c=(x_t,x_n)^{\mathsf T}$。切向设 $S_p=\operatorname{diag}(1,0)$，$x_{d,t}=0.2\,\mathrm m$，$K_{p,t}=16$、$K_{v,t}=8$。法向设 $S_f=\operatorname{diag}(0,1)$，从平面接触边界出发，令 $f_e=k_e\max(x_n,0)$、$k_e=50\,\mathrm{N/m}$，取 $f_d=5\,\mathrm N$、$m_f=1\,\mathrm{kg}$、$k_f=1$、$b_f=20\,\mathrm{N\,s/m}$。
+\howto{4}{把矩阵拆成两条标量方程}固定目标下切向参考速度和加速度均为 0。法向的力误差记为 $e_f=5-f_e$。分别抄出两个被矩阵保留的分量。
+\[
+ \ddot x_t=16(0.2-x_t)-8\dot x_t,\qquad
+ \ddot x_n=(1+1)(5-f_e)-20\dot x_n.
+\]
+\noindent 接触后 $f_e=50x_n$，对时间求导有 $\dot e_f=-50\dot x_n$、$\ddot e_f=-50\ddot x_n$。把法向方程两边乘 $-50$ 得 $\ddot e_f=-100e_f-20\dot e_f$。两条分母分别是 $(s+4)^2$ 和 $(s+10)^2$。零初始位置、速度下，
 \[
  \begin{gathered}
  \ddot e_f+20\dot e_f+100e_f=0,\\
@@ -187,10 +257,20 @@ D(s)=R_aJ_{\mathrm{eff}}s^2+(\gamma+k_a k_v)s+k_a k_p.
  \end{gathered}
 \]
 两方向均临界阻尼，数值输出在 $1\,\mathrm s$ 为 $x_t=0.1817\,\mathrm m$、$f_e=4.9975\,\mathrm N$，分别趋向 $0.2\,\mathrm m$ 和 $5\,\mathrm N$。若实际任务由分离状态开始，应先控制接近运动，检测接触后切入法向力控，脱离时退出力控并处理状态切换。
+\beside{\begin{tikzpicture}
+\begin{axis}[width=9.35cm,height=4.9cm,xmin=0,xmax=2,ymin=0,ymax=1.12,axis lines=left,grid=major,grid style={black!10},ticklabel style={font=\small},xlabel={时间/s},ylabel={已达到的比例},samples=90,domain=0:2]
+\addplot[myb,very thick] {1-(1+4*x)*exp(-4*x)};
+\addplot[myr,very thick] {1-(1+10*x)*exp(-10*x)};
+\end{axis}\end{tikzpicture}}{把不同单位的结果放到一起看}{用 \textcolor{myb}{$x_t/0.2$} 和 \textcolor{myr}{$f_e/5$} 作图。红线先靠近 1，蓝线慢一些。稳态法向压入量还可以反算为 $5/50=0.1\,\mathrm m$。}
 
+\clearpage
 \section*{第5题　PBVS 与 IBVS 的原理、差异和利弊}
+\addcontentsline{toc}{section}{第5题　PBVS 与 IBVS 的原理、差异和利弊}
 \label{hw:control-5}
 \qs{题意}{比较基于位置和基于图像的视觉伺服控制，说明各自如何生成控制指令，以及优点与限制。}
+\noindent 先看 \hyperref[ans:V1]{V1} 的卡片示例。读下面两张原图时，用手遮住上半部分，只比较返回控制器的是位姿还是图像特征。
+\picwide{3.5}{15-pbvs}{教材第394页，图15-27。PBVS 沿下方回路先提取图像特征，再估计位姿，最后比较当前与给定位姿。}
+\picwide{3.3}{15-ibvs}{教材第395页，图15-28。IBVS 沿下方回路直接反馈图像特征，回到左边和示教图像比较。}
 \textbf{共同闭环}　按教材第15.5节，图像采集 $\to$ 特征检测或跟踪 $\to$ 形成误差 $\to$ 计算相机或末端速度 $\to$ 执行运动 $\to$ 再采图。若特征运动满足 $\dot s=L_s v_c$，对固定目标 $s_d$，常用 $v_c=-\lambda\widehat L_s^+(s-s_d)$，其中 $\lambda>0$、$v_c$ 为相机速度旋量。
 
 \begin{center}
@@ -206,25 +286,39 @@ D(s)=R_aJ_{\mathrm{eff}}s^2+(\gamma+k_a k_v)s+k_a k_p.
 \bottomrule
 \end{tabularx}
 \end{center}
-PBVS 可从当前与目标的相对变换 $T_{cd}$ 提取平移和旋转轴角，或用 $SE(3)$ 的对数构造局部位姿误差。速度应与误差定义使用同一坐标系，必要时通过伴随变换转换坐标。IBVS 可直接把多个点的归一化坐标堆成 $s$。令单点的相机坐标为 $P=(X,Y,Z)^{\mathsf T}$，并令 $(x,y)=(X/Z,Y/Z)$。当场景点固定、相机以 $(v,\omega)$ 运动时，$\dot P=-v-\omega\times P$；对 $X/Z,Y/Z$ 求导得
-\[
- L_{(x,y)}=\begin{bmatrix}
- -1/Z&0&x/Z&xy&-(1+x^2)&y\\
- 0&-1/Z&y/Z&1+y^2&-xy&-x
- \end{bmatrix}.
-\]
-如仅考虑 $x$ 向相机平移，$\dot x=-v_x/Z$。若 $x>x_d$，应取 $v_x>0$ 以减小像点误差，这也可用来核对伪逆速度律的符号。单个点最多提供两个独立约束，六自由度任务需多个特征并检查堆叠矩阵的秩。PBVS/IBVS 与相机装在手上或装在外部是两种独立的分类。
+PBVS 可从当前与目标的相对变换 $T_{cd}$ 提取平移和旋转轴角，或用 $SE(3)$ 的对数构造局部位姿误差。速度应与误差定义使用同一坐标系，必要时通过伴随变换转换坐标。IBVS 可将多个点的归一化坐标堆成 $s$。用\hyperref[ans:V2]{V2 的点特征交互矩阵}逐点叠行并检查秩。只沿相机 $x$ 轴平移时，$\dot x=-v_x/Z$。若 $x>x_d$，应取 $v_x>0$，使像点向左回到目标。手眼安装方式与误差空间是两种独立的分类。
+\qs{同一场景怎样各答一句？}{相机对准带四个角点的标定板，画面看上去整体偏右。}
+\noindent\textbf{PBVS}\quad 用角点坐标、相机内参和已知板尺寸估计当前位姿，与示教位姿相减。确定三维误差后，再按选定坐标系指令机器人移动。\par
+\noindent\textbf{IBVS}\quad 将四个点与对应示教点作差，组成八个数。若只允许横移、深度为正，V3 告诉我们相机应向右移。再采一帧，检查横向像素差是否变小。
 
-\Needspace{10\baselineskip}
+\clearpage
 \section*{教材题 9.1　有限结构共振频率下的增益}
+\addcontentsline{toc}{section}{教材题 9.1、9.4、9.10、9.15 与 10.3}
 \label{hw:control-9-1}
 \qs{题意}{质量、弹簧、阻尼系统参数为 $m=1,b=4,k=5$，结构共振频率为 $\omega_r=6\,\mathrm{rad/s}$。按位置调节器选择 $k_v,k_p$，满足临界阻尼并使闭环刚度尽量高。}
+\noindent 题中 $k$ 是原弹簧刚度，$b$ 是原阻尼。带撇号的 $k',b'$ 表示接上控制后的合计值。反馈增益只负责补差。复习临界阻尼见 \hyperref[ans:A4]{A4}。
+\howto{1}{先定总量}代入 $m\ddot x+b\dot x+kx=f$，将反馈项移到等式左侧。题中已有阻尼和刚度，控制器只补差额。
 用 $f=-k_px-k_v\dot x$，闭环刚度 $k'=k+k_p$、阻尼 $b'=b+k_v$。按讲义约束 $\omega_n\le\omega_r/2$，故 $k'\le m(\omega_r/2)^2=9$，最大刚度在 $\omega_n=3$ 达到。临界阻尼要求 $b'=2\sqrt{mk'}=6$，所以
 \[
  k_p=9-5=\boxed{4},\qquad k_v=6-4=\boxed{2}.
 \]
+\howto{2}{看分母是否为完全平方}
 闭环方程为 $\ddot x+6\dot x+9x=0$。若不计讲义给出的共振限制，临界阻尼可随刚度调节，题目中的“尽量高”便没有有限上界。
+\begin{center}
+\begin{tikzpicture}[guidefont,x=1.12cm,y=.76cm]
+ \foreach \yy/\orig/\extra/\val/\name in {1.15/5/4/9/刚度,0/4/2/6/阻尼}{
+  \node[left]at(0,\yy){\name};
+  \fill[myb!17] (0,\yy-.42) rectangle (\orig,\yy+.42);
+  \fill[myexamplefr!62] (\orig,\yy-.42) rectangle (\val,\yy+.42);
+  \node at(\orig/2,\yy){原有 \orig};
+  \node at(\orig+\extra/2,\yy){补 \extra};
+  \node[right]at(\val,\yy){合计 \val};}
+\end{tikzpicture}
+\creditline{每行分别看。浅蓝来自对象本身，浅绿由控制器提供。}
+\end{center}
 
+\tryone{若原弹簧刚度仍是 5，允许的自然频率降为 2，比例增益是正还是负？}{此时总刚度只能取 $m\omega_n^2=4$，要比原来少 1，故 $k_p=-1$。这说明若额外规定增益必须非负，还要先判断设计目标能否达到。}
+\clearpage
 \section*{教材题 9.4　非线性对象的分解控制与刚度约定}
 \label{hw:control-9-4}
 \qs{题意}{设计 $\alpha,\beta$ 分解控制器，使下面两系统实现临界阻尼，题目给定闭环刚度 $k=10\,\mathrm{N/m}$。
@@ -232,6 +326,8 @@ PBVS 可从当前与目标的相对变换 $T_{cd}$ 提取平移和旋转轴角�
  (1)\quad \tau&=(2\sqrt{\theta}+1)\ddot\theta+3\dot\theta^2-\sin\theta,\\
  (2)\quad \tau&=5\theta\dot\theta+2\ddot\theta-13\dot\theta^3+5.
 \end{align*}}
+\input{chapters/basics/textbook}
+\howto{1}{圈出加速度的系数}把每个对象写成 $\alpha\ddot\theta+\beta$。凡是没有乘 $\ddot\theta$ 的项，都按原符号放入 $\beta$，包括常数 5。
 令 $\tau=\alpha u+\beta$、$u=\ddot\theta_d+k_v\dot e+k_pe$、$e=\theta_d-\theta$，取
 \[
  \begin{aligned}
@@ -239,40 +335,72 @@ PBVS 可从当前与目标的相对变换 $T_{cd}$ 提取平移和旋转轴角�
   (2)\quad \alpha&=2,&\beta&=5\theta\dot\theta-13\dot\theta^3+5.
  \end{aligned}
 \]
+\howto{2}{把模型和控制器并排比较}$\alpha\ddot\theta+\beta=\alpha u+\beta$，两边先消 $\beta$，再除以非零的 $\alpha$，得到 $\ddot\theta=u$。于是 $\ddot e=\ddot\theta_d-u=-k_v\dot e-k_pe$。
 第(1)式的实数模型适用 $\theta\ge0$。代入后均有 $\ddot e+k_v\dot e+k_pe=0$。按分解法把题设 $10$ 作为单位惯量误差方程的刚度系数时，两问均为
 \[
  k_p=10,\qquad k_v=2\sqrt{10}.
 \]
+\checkstep{由 $\ddot e+k_v\dot e+k_pe=0$，右边分母应能配成 $(s+\sqrt{10})^2$。展开后中间系数正是 $2\sqrt{10}$。}
+\idea{把单位质量式与实际力分开}例如第二问 $\alpha=2$，取 $k_p=10$ 时，控制器里直接乘误差的量其实是 $2\times10=20$。如果希望这个量是 10，就应反推 $k_p=10/2=5$。这正是下面两种口径的区别。
 若将 $10$ 解释为有物理量纲的静态刚度，则需在指定平衡位置 $\theta_*$ 用 $k_{\mathrm{phys}}=\alpha(\theta_*)k_p$。其原因是加小扰动力矩 $\delta\tau$ 后，平衡时 $\delta\theta=\delta\tau/[\alpha(\theta_*)k_p]$。因此第(1)问为 $k_p=10/(2\sqrt{\theta_*}+1)$、第(2)问为 $k_p=5$，均取 $k_v=2\sqrt{k_p}$。原题未给第(1)问的工作点；若 $\theta$ 是真实转角，实际刚度还应采用转动刚度单位 $\mathrm{N\,m/rad}$。
+\picwide{3.7}{5-spring}{第5章讲义第30页。物理刚度回答偏开一米需要多大力，而归一化系数要先把整个方程除以质量。}
+\tryone{第一问若工作点为 $\theta_*=1$，要求物理刚度系数为 10，单位惯量方程里的 $k_p$ 是多少？}{先代入得到 $\alpha(1)=2\sqrt1+1=3$，所以 $3k_p=10$，即 $k_p=10/3$，临界阻尼要求 $k_v=2\sqrt{10/3}$。}
 
+\clearpage
 \section*{教材题 9.10　先识别等效质量，再从绝对刚度配极点}
 \label{hw:control-9-10}
 \qs{题意}{对象为 $f=5x\dot x+2\ddot x-12$，求使闭环系统处于临界阻尼、闭环物理刚度为 $20\,\mathrm{N/m}$ 的控制器。}
+\lookat{3.9}{1-loop}{先区分反馈和模型补偿}{反馈根据实际误差纠偏，模型补偿用已知对象公式消去不希望保留的项。下面两题中，先圈出这些项，再检查它们是否真的消掉。\creditline{驱动器讲义第38页，开环与闭环。}}
 在目标定点 $x_d$ 附近令 $e=x_d-x$。实际等效质量是 $2$，所以闭环物理阻尼应为 $b'=2\sqrt{2\times20}=4\sqrt{10}\,\mathrm{N\,s/m}$。取
 \[
  f=5x\dot x-12+20e+4\sqrt{10}\,\dot e.
 \]
+\noindent 代回时，等号两边都有 $5x\dot x-12$，先把它划掉。剩下 $2\ddot x=20e+4\sqrt{10}\dot e$。目标固定时 $\ddot e=-\ddot x$，代入再移项。
 代回得到 $2\ddot e+4\sqrt{10}\,\dot e+20e=0$。若以 $f=2u+(5x\dot x-12)$ 写单位质量伺服律 $u=k_pe+k_v\dot e$，同一控制器对应 $k_p=10$、$k_v=2\sqrt{10}$；直接作用在力指令上的刚度增益是 $20$。
 
-\Needspace{10\baselineskip}
+
 \section*{教材题 9.15　模型补偿不匹配时的误差方程}
 \label{hw:control-9-15}
 \qs{题意}{开环动力学是 $\tau=m\ddot\theta+b\dot\theta^2+c\dot\theta$，给定控制律 $\tau=m(\ddot\theta_d+k_v\dot e+k_pe)+\sin\theta$，求闭环微分方程。}
-取 $e=\theta_d-\theta$，令两式右端相等，并移出 $m(\ddot\theta_d-\ddot\theta)$，得
+\noindent 把原模型里没乘加速度的两项划线，再找控制器有没有相同的两项。本题只给了 $\sin\theta$，所以不能像 9.4 一样直接消掉。
+\howto{1}{同一个力矩写了两次，直接画等号}取 $e=\theta_d-\theta$，先将惯性项放在一起。
+\[
+ m\ddot\theta+b\dot\theta^2+c\dot\theta
+ =m\ddot\theta_d+mk_v\dot e+mk_pe+\sin\theta .
+\]
+\howto{2}{把期望加速度减实际加速度换成误差加速度}左端留下速度项，右端的正弦移到左端。用 $\ddot\theta_d-\ddot\theta=\ddot e$ 整理得
 \[
  m\bigl(\ddot e+k_v\dot e+k_pe\bigr)=b\dot\theta^2+c\dot\theta-\sin\theta.
 \]
+\checkstep{若恰有 $\dot\theta=0$ 且 $\theta=0$，右侧各项都等于零。只要换成 $\theta=\pi/2$ 且速度仍为零，就剩 $-\sin(\pi/2)=-1$，说明不能对任意状态把右侧都删掉。}
 需要只含误差与给定轨迹的式子时，代入 $\theta=\theta_d-e$、$\dot\theta=\dot\theta_d-\dot e$。闭环仍含非线性残差；将右端直接置零会遗漏原对象的速度项与控制器注入的 $\sin\theta$。
+
+\clearpage
+\subsection*{直接力控制的误差从何而来？}
+\label{sec:force-control}
+\qs{讲义第49--51页}{接触力 $f_e=k_ex$ 时，用实测力补偿和期望力前馈，对常值干扰的稳态误差有何影响？}
+\lookat{4.45}{5-press}{把环境想成一根弹簧}{压入越深，接触力越大。由 $f_e=k_ex$ 得 $x=f_e/k_e$。刚度不随时间变，所以两次求导后有 $\ddot x=\ddot f_e/k_e$。\creditline{第5章讲义第49页。}}
+\noindent $f_d$ 是期望压力，$f_e$ 是接触时实际产生的压力，$e_f=f_d-f_e$ 是还差的力。$k_e$ 是环境的刚度，$f_{\rm dis}$ 是另加的阻力。注意下标 $e$ 在这里指环境接触。
+\noindent 取压入为正，$f_e=k_e x$ 是机器人施于环境的力，$f$ 为驱动作用，$f_{\mathrm{dis}}$ 为额外阻力。由 $m\ddot x=f-f_e-f_{\mathrm{dis}}$ 得
+\[
+  f=\frac{m}{k_e}\ddot f_e+f_e+f_{\mathrm{dis}}\quad(k_e>0).
+\]
+以 $e_f=f_d-f_e$，取 $u_f=\ddot f_d+k_{vf}\dot e_f+k_{pf}e_f$，可以用 $f=(m/k_e)u_f+f_e$ 补偿接触弹力，或用 $f=(m/k_e)u_f+f_d$ 作参考力前馈。第一种误差方程为 $\ddot e_f+k_{vf}\dot e_f+k_{pf}e_f=(k_e/m)f_{\mathrm{dis}}$；第二种把刚度项系数改为 $k_{pf}+k_e/m$。常值扰动下，在闭环稳定时，前者静差为 $k_e f_{\mathrm{dis}}/(mk_{pf})$，后者为 $f_{\mathrm{dis}}/(1+mk_{pf}/k_e)$。这两种式子只适用于接触模型成立的阶段，推导与增益选择见\hyperref[hw:control-10-3]{教材题 10.3}。
 
 \section*{教材题 10.3　恒定参考力下的误差及临界阻尼}
 \label{hw:control-10-3}
 \qs{题意}{对教材式(10-7)的质量与弹性环境，采用式(10-11)的简化力伺服规则，证明 $\ddot e_f+k_{vf}\dot e_f+(k_{pf}+k_e/m)e_f=(k_e/m)f_{\mathrm{dis}}$，并选临界阻尼增益。}
-在第\ref{sec:force-control}节的符号下，被控对象与伺服规则分别可写为
+沿用上题的符号，被控对象与伺服规则分别可写为
 \[
  f=m\ddot x+k_e x+f_{\mathrm{dis}},\qquad
  f=m\bigl(k_e^{-1}k_{pf}e_f-k_{vf}\dot x\bigr)+f_d.
 \]
-令 $f_e=k_ex$、$e_f=f_d-f_e$、$f_d$ 为常值，因此 $\dot x=-\dot e_f/k_e$、$\ddot x=-\ddot e_f/k_e$。两式相等代入并移项，得到
+令 $f_e=k_ex$、$e_f=f_d-f_e$、$f_d$ 为常值，因此 $\dot x=-\dot e_f/k_e$、$\ddot x=-\ddot e_f/k_e$。两式相等代入，左端 $k_e x$ 用 $f_d-e_f$ 替换，得
+\[
+ -\frac{m}{k_e}\ddot e_f+f_d-e_f+f_{\rm dis}
+ =\frac m{k_e}k_{pf}e_f+\frac m{k_e}k_{vf}\dot e_f+f_d.
+\]
+\noindent 两侧消去 $f_d$，把所有误差项集中到右边。再把两边同乘 $k_e/m$，得到
 \[
  \boxed{\ddot e_f+k_{vf}\dot e_f+(k_{pf}+k_e/m)e_f=(k_e/m)f_{\mathrm{dis}}}.
 \]

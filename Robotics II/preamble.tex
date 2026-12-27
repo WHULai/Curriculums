@@ -761,17 +761,17 @@
 \usepackage{titletoc}
 \contentsmargin{0cm}
 \titlecontents{chapter}[3.7pc]
-{\addvspace{30pt}%
+{\addvspace{23pt}%
 	\ifx\thecontentslabel\empty\else
 		\begin{tikzpicture}[remember picture, overlay]%
 			\draw[fill=whusakura,draw=whusakura] (-7,-.1) rectangle (-0.9,.5);%
-			\pgftext[left,x=-3.5cm,y=0.2cm]{\color{white}\Large\bfseries Chapter\ \thecontentslabel}%
+			\pgftext[left,x=-3cm,y=0.2cm]{\color{whusakura!35!black}\large\bfseries 第\ \thecontentslabel\ 章}%
 		\end{tikzpicture}%
 	\fi
 	\color{whusakura!62!black}\large\bfseries}%
 {}
 {}
-{\;\titlerule\;\large\bfseries Page \thecontentspage
+{\;\titlerule\;\large\bfseries 第\ \thecontentspage\ 页
 	\begin{tikzpicture}[remember picture, overlay]
 		\draw[fill=whusakura,draw=whusakura] (2pt,0) rectangle (4,0.1pt);
 	\end{tikzpicture}}%

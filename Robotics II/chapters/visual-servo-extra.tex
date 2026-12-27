@@ -1,0 +1,199 @@
+\clearpage\phantomsection
+\addcontentsline{toc}{chapter}{教材与计算拓展（选读）}
+\sheet{V}{教材拓展（选读）· 视觉伺服计算}{作业第5题只要求原理对比。以下是参考教材第15.5节编写的拓展题。除特别说明外，目标静止，相机运动。像素已去畸变，图像横轴向右、纵轴向下，深度 $Z>0$。}
+\pictwo{3.8}{3-grab}{3-match}{抓取定位与图像测量。第3章讲义第93、97页。这里的速度计算是教材拓展练习。}
+
+\practice{V1}{画出 PBVS 与 IBVS 两个闭环}{
+机械臂要把相机移到示教位姿。方案甲先由角点求相机位姿，方案乙直接比较当前和示教图像中的角点。分别画信号流，比较误差、所需信息和失效情形。若方案甲中相机在固定世界轴上的位置为 $0.12\,\mathrm m$，目标为 $0.10\,\mathrm m$，比例增益 $2\,\mathrm{s^{-1}}$，该轴应如何运动？}
+
+\practice{V2}{从透视投影推导点特征的交互矩阵}{
+相机坐标下的静止场景点为 $P=(X,Y,Z)^{\mathsf T}$，$x=X/Z$、$y=Y/Z$。相机速度按 $(v_x,v_y,v_z,\omega_x,\omega_y,\omega_z)$ 排列，$\dot P=-v-\omega\times P$。推导 $[\dot x,\dot y]^{\mathsf T}=L v_c$。用一个点能否唯一确定六维速度？}
+
+\practice{V3}{像点偏右偏上，相机向哪边走？}{
+主点 $(320,240)$，$f_x=800$、$f_y=600$ 像素。当前像点 $(400,210)$，目标为主点。只允许相机沿 $x,y$ 平移，$Z=0.5\,\mathrm m$。令归一化特征误差满足 $\dot e=-2e$，求相机速度和初始像素速度。若误用 $\widehat Z=1\,\mathrm m$，实际误差衰减率如何变化？}
+
+\practice{V4}{两点如何同时调中心与间距？}{
+两点深度均为 $1\,\mathrm m$，归一化横坐标为 $(-0.2,0.2)$，期望为 $(-0.1,0.2)$。相机只沿 $x,z$ 平移，增益为 $2\,\mathrm{s^{-1}}$。写出两行交互矩阵，解 $v_x,v_z$。两点横坐标相同时，解是否唯一？}
+
+\practice{V5}{从二值图形心算到关节速度}{
+同一深度平面上的三个前景像素为 $(338,229),(342,229),(340,232)$。让等权形心对准主点 $(320,240)$。取 $f_x=f_y=500$ 像素，$Z=0.5\,\mathrm m$，增益 $2\,\mathrm{s^{-1}}$。已知相机只有平移，且 $[v_x,v_y]^{\mathsf T}=\left[\begin{smallmatrix}0.2&0.1\\0&0.1\end{smallmatrix}\right]\dot q$。求关节速度，并预测保持该速度 $0.1\,\mathrm s$ 后的形心。}
+
+\section*{V1--V2\quad 视觉伺服闭环与交互矩阵}
+\label{sec:visual-servo-extra}
+\worked{V1}
+\lookat{3.6}{3-factory}{相机拍到图，控制器拿什么作比较？}{设相机拍到了工件的四个角。可以先还原工件在空间中的位置和朝向，也可以直接看四个角在图上偏了多少。下面两条路径只选一条。\creditline{第3章讲义第9页，工业视觉场景。}}
+\textbf{判断依据是反馈误差。}图中两路表示可选的两套方案。每一轮都要重新采图，用新误差修正运动。
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw=myb!75!black,fill=myb!3,minimum height=8mm,align=center,inner sep=4pt}]
+ \node[box] (im) at (0,0) {采图\\提取角点};
+ \node[box] (pb) at (3,0.82) {估计位姿\\与目标位姿作差};
+ \node[box] (ib) at (3,-.82) {像点坐标\\与示教图作差};
+ \node[box] (pc) at (6.4,.82) {PBVS\\位姿控制律};
+ \node[box] (ic) at (6.4,-.82) {IBVS\\交互矩阵伪逆};
+ \node[box] (arm) at (9.7,0) {速度变换\\机器人执行};
+ \draw[->] (im.east) -- (pb.west);
+ \draw[->] (im.east) -- (ib.west);
+ \draw[->] (pb) -- (pc);
+ \draw[->] (ib) -- (ic);
+ \draw[->] (pc.east) -- (arm.west);
+ \draw[->] (ic.east) -- (arm.west);
+ \draw[->] (arm.south) -- (9.7,-1.9) -| (im.south) node[pos=.39,below] {相机与目标的相对位姿改变};
+\end{tikzpicture}
+\end{center}
+\howto{1}{甲走上路，比较三维位姿（PBVS）}用标定和目标几何信息估计三维位姿，便于规划空间轨迹，但估计误差会进入控制环，运动中也可能丢失视野。这里误差为相机位置减目标位置，故 $\dot p=-2(0.12-0.10)=\boxed{-0.04\,\mathrm{m/s}}$，沿世界轴负向运动。
+
+\howto{2}{乙走下路，比较图像特征（IBVS）}用 $e=s-s_d$ 直接反馈图像特征，免去完整位姿重建。特征仍需能跟踪，交互矩阵还受深度估计和几何退化影响。相机装在手上或固定在外部描述安装方式，两种安装均可选不同的误差。详细比较见\hyperref[hw:control-5]{作业第5题}。
+
+\begin{center}
+\begin{tikzpicture}[guidefont]
+ \draw[gray,->](0,0)--(6.45,0)node[right]{m};
+ \draw[myb,very thick](1,-.12)--(1,.12)node[above]{目标 $0.10$};
+ \draw[myr,very thick](4.7,-.12)--(4.7,.12)node[above]{当前 $0.12$};
+ \draw[guidearrow,myexampleti](4.7,0)--(1,0)node[midway,below]{向负方向};
+ \node at(2.8,-1.05){甲：沿世界轴移动相机};
+ \begin{scope}[shift={(9,0)}]
+  \draw[gray](-.65,-.65)rectangle(5,.92);
+  \foreach \a/\b in {0/-.35,0/.55,2/-.35,2/.55}{
+    \draw[guidearrow,myexampleti](\a+1.65,\b)--(\a+.12,\b);
+    \fill[myr](\a+1.65,\b)circle(2pt);\draw[myb,thick](\a,\b)circle(2.3pt);}
+  \node at(2.2,-1.05){乙：红点向蓝圈靠拢};
+ \end{scope}
+\end{tikzpicture}
+\creditline{两种误差的独立示例。左画相机运动，右画像点运动。}
+\end{center}
+\checkstep{甲中相机比目标多走 $0.02\,\mathrm m$，所以应往回走。若先保持初速度 $0.1\,\mathrm s$，位置变成 $0.12-0.04(0.1)=0.116\,\mathrm m$，离目标更近，负号正确。}
+\clearpage
+\worked{V2}
+\lookat{3.6}{3-pinhole}{大写是空间点，小写是归一化像点}{沿光线从空间点看向相机，投影只保留横向距离和深度的比值。相机往右走时，静止目标在相机坐标系里往左走，平移项因此带负号。\creditline{第3章讲义第105页。}}
+\howto{1}{先展开三维速度}叉乘的第一项为 $\omega_yZ-\omega_zY$。题设在叉乘前还有一个负号，分配到括号内，三个分量依次为
+\[
+ \dot X=-v_x-\omega_y Z+\omega_zY,\quad
+ \dot Y=-v_y-\omega_z X+\omega_xZ,\quad
+ \dot Z=-v_z-\omega_xY+\omega_yX .
+\]
+\howto{2}{对比值求导}分母 $Z$ 也会变，所以 $\dot x=(\dot X Z-X\dot Z)/Z^2=(\dot X-x\dot Z)/Z$。先把两个带点的大写字母换成上面三式，再用 $X/Z=x,\ Y/Z=y$。
+\[
+\begin{aligned}
+ \dot x&=\frac{-v_x-\omega_y Z+\omega_zY+x(v_z+\omega_xY-\omega_yX)}{Z}\\
+       &=(-v_x+xv_z)/Z+xy\omega_x-(1+x^2)\omega_y+y\omega_z,\\
+ \dot y&=(\dot Y-y\dot Z)/Z=(-v_y+yv_z)/Z+(1+y^2)\omega_x-xy\omega_y-x\omega_z .
+\end{aligned}
+\]
+\howto{3}{一个速度占一列}按题中六个速度的顺序抄下各项系数。比如 $\dot x$ 中没有 $v_y$，所以第一行第二列写 0。
+\[
+ \boxed{L=\begin{bmatrix}
+ -1/Z&0&x/Z&xy&-(1+x^2)&y\\
+ 0&-1/Z&y/Z&1+y^2&-xy&-x
+ \end{bmatrix}} .
+\]
+\howto{4}{数方程和未知数}一对像素坐标只能给两行约束。一个点给出的两条方程，不足以唯一求出六个未知速度。每增加一个点，就往矩阵下面添两行。三个点能凑出六行，但若其中有重复条件，仍旧解不出唯一答案。要有六个独立条件，也就是矩阵的秩为 6。
+
+\idea{如果题目接着问控制律}给定正数 $\lambda$，想让误差按 $\dot e=-\lambda e$ 减小。对于固定目标，$\dot e=L v_c$。取 $v_c=-\lambda\widehat L^+e$，帽号表示估计，右上角 $+$ 表示伪逆。可以把它理解成一个反算工具，用希望的图像速度求相机速度，不能完全实现时让平方误差尽量小。模型准确时 $\dot e=-\lambda LL^+e$，只有可实现的误差分量才满足目标衰减律。
+\checkstep{平移项含 $1/Z$，转动项不含深度。主点处 $x=y=0$，沿光轴平移不改变该点的投影。}
+
+\clearpage
+\section*{V3--V5\quad 从像素误差到相机和关节速度}
+\worked{V3}
+\beside{\begin{tikzpicture}[guidefont,x=.058cm,y=-.058cm]
+ \fill[myb!4](-25,-56)rectangle(111,36);
+ \draw[gray,->] (-25,-56)--(117,-56) node[right]{$u$};
+ \draw[gray,->] (-25,-56)--(-25,41) node[below]{$v$};
+ \draw[guides](0,-56)--(0,0)--(-25,0) (80,-56)--(80,-30)--(-25,-30);
+ \draw[myb,<->](0,-40)--(80,-40) node[midway,above]{$+80$};
+ \draw[myb,<->](89,0)--(89,-30) node[midway,right]{$-30$};
+ \draw[guidearrow,myexampleti](80,-30)--(0,0) node[midway,below right]{像点运动};
+ \fill[myr](80,-30)circle(2pt)node[above left]{当前};
+ \fill[myb](0,0)circle(2pt)node[below right]{目标 $(320,240)$};
+ \node[above] at (80,-56){400};\node[above] at (0,-56){320};
+ \node[left]at(-25,-30){210};\node[left]at(-25,0){240};
+\end{tikzpicture}}{先分清两个相反的方向}{红点在目标右上方。若想让它在图里向左下移动，相机本身就要向右上动。图像的 $v$ 轴向下，所以“上”对应负号。}
+\howto{1}{先用当前减目标，再除以各自的焦距}像素差为 $(400-320,210-240)=(80,-30)$。归一化就是把像素差换成投影比值。主点对应 $(0,0)$，所以
+\[
+ e_x=80/800=0.10,\qquad e_y=-30/600=-0.05 .
+\]
+\howto{2}{求像点应该怎么动}让误差以 $\dot e=-2e$ 衰减，得到 $(\dot x,\dot y)=(-0.20,0.10)$。乘回焦距得到初始像素速度
+\[
+ (\dot u,\dot v)=(800\times(-0.20),600\times0.10)=\boxed{(-160,60)\,\mathrm{pixel/s}}.
+\]
+\howto{3}{由像点速度反求相机速度}只允许沿 $x,y$ 平移，保留 V2 前两列即可。$\dot x=-v_x/Z$，故 $v_x=-Z\dot x=-0.5(-0.20)=0.10$。同理 $v_y=-0.5(0.10)=-0.05$。
+\[
+ (v_x,v_y)^{\mathsf T}=2Ze=\boxed{(0.10,-0.05)^{\mathsf T}\,\mathrm{m/s}}.
+\]
+\howto{4}{深度估大一倍会怎样？}控制器用 $\widehat Z$ 发出 $2\widehat Ze$，真实成像仍除以 $Z$。所以 $\dot e=-2(\widehat Z/Z)e=-2(1/0.5)e=-4e$。在题设连续模型下，衰减率翻倍。
+
+\trap{若直接使用像素误差，交互矩阵前两行也应分别乘 $f_x,f_y$。把 80 像素直接代入归一化矩阵会使速度量级错误。}
+
+\clearpage
+\worked{V4}
+\beside{\begin{tikzpicture}[guidefont,x=15cm,y=1.55cm]
+ \foreach \y/\x/\name in {1.6/-.2/当前,0/-.1/目标}{
+   \draw[gray,->](-.24,\y) node[left]{\name}--(.255,\y);
+   \draw[myb,line width=1.3pt](\x,\y)--(.2,\y);
+   \fill[myb](.2,\y)circle(2pt)node[above]{$0.2$};
+   \fill[myr](\x,\y)circle(2pt)node[above]{$\x$};
+ }
+ \draw[guides](0,-.32)--(0,2.2) node[above]{$0$};
+ \draw[guidearrow,myr](-.2,1.38)--(-.1,.36) node[midway,right]{右移};
+ \draw[guides](.2,.5)--(.2,1.55);
+ \draw[<->,myexampleti](-.1,-.38)--(.2,-.38)node[midway,below]{目标间距 $0.3$};
+\end{tikzpicture}}{右点不动，左点右移}{上排是现在，下排是希望看到的画面。两点中心从 $0$ 移到 $0.05$，间距由 $0.4$ 缩到 $0.3$。要同时改变这两项，通常需要两个自由度。}
+\howto{1}{每个点只取横坐标}回到 V2 的第一行，只保留 $v_x$ 和 $v_z$ 两列。对每个点有 $\dot x_i=(-v_x+x_iv_z)/Z_i$。两个深度都是 1，可直接省去分母。
+
+\howto{2}{分别写出两个点的要求}左点误差 $-0.2-(-0.1)=-0.1$，目标速度是 $-2(-0.1)=0.2$。右点误差 $0.2-0.2=0$，目标速度也是 0。于是
+\[
+ \begin{bmatrix}-1&-0.2\\-1&0.2\end{bmatrix}\begin{bmatrix}v_x\\v_z\end{bmatrix}
+ =\begin{bmatrix}0.2\\0\end{bmatrix}
+ \quad\Rightarrow\quad
+ \boxed{v_x=-0.1\,\mathrm{m/s},\quad v_z=-0.5\,\mathrm{m/s}}.
+\]
+\howto{3}{两行相加消去 $v_z$，再相减消去 $v_x$}两行相加有 $-2v_x=0.2$，所以 $v_x=0.2/(-2)=-0.1$。第一行减第二行得 $(-0.2-0.2)v_z=0.2$，所以 $v_z=0.2/(-0.4)=-0.5$。
+
+\howto{4}{用运动方向解释答案}向后退使像点间距缩小，横移使第二点保持不动。若两横坐标相同，两行成比例，无法唯一解出两项速度。若要求的像点速度冲突，则无精确解。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+拆开看每个速度的作用 & 横移贡献 $-v_x$ & 后退贡献 $x_iv_z$ & 合成 $\dot x_i$ \\
+\midrule
+左点 $x_1=-0.2$ & $+0.1$ & $(-0.2)(-0.5)=+0.1$ & $+0.2$\\
+右点 $x_2=+0.2$ & $+0.1$ & $(+0.2)(-0.5)=-0.1$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent 两点的横移贡献相同，后退贡献正好相反。所以一个点的两个贡献相加，另一个点的两个贡献抵消。
+\checkstep{代回右点，$-(-0.1)+0.2(-0.5)=0$。再看左点，$-(-0.1)-0.2(-0.5)=0.2$。这和图上两个点的运动方向一致。}
+\clearpage
+\worked{V5}
+\beside{\begin{tikzpicture}[guidefont,x=.30cm,y=-.30cm]
+\draw[gray,->] (-2,-14)--(25,-14)node[right]{$u$};
+\draw[gray,->] (-2,-14)--(-2,2)node[below]{$v$};
+\foreach \u/\v in {18/-11,22/-11,20/-8}
+ \fill[myb](\u-.28,\v-.28) rectangle ++(.56,.56);
+\draw[guides](0,0)--(20,-10);
+\draw[guidearrow,myr](20,-10)--(16,-8);
+\fill[myr](20,-10) circle(2pt);
+\fill[myexampleti](16,-8)circle(2pt)node[below right]{下一帧};
+\fill[mygr](0,0)circle(2pt)node[right]{主点 $(320,240)$};
+\node[anchor=east]at(15,-11){当前形心};
+\draw[->](14.7,-10.8)--(19.45,-10);
+\end{tikzpicture}}{把三个像素当作三颗等重的小球}{蓝色方块是前景点，红点是它们的平均位置。箭头指向下一帧的形心，沿着虚线继续走就能到主点。}
+\howto{1}{横坐标、纵坐标分别求平均}每个前景像素都占 $1/3$。
+\[
+ \bar u=(338+342+340)/3=340,\qquad \bar v=(229+229+232)/3=230.
+\]
+\noindent 三点同深度且只作平面平移，三点的像素速度相同，可把形心当作单点处理。
+
+\howto{2}{求相机速度}先减主点，像素差为 $(340-320,230-240)=(20,-10)$。归一化误差为 $(20/500,-10/500)^{\mathsf T}$。按 V3，$v_{xy}=2Ze=(0.04,-0.02)^{\mathsf T}\,\mathrm{m/s}$。
+
+\howto{3}{从只有一个未知数的方程开始}从第二行得 $0.1\dot q_2=-0.02$，第一行给出 $0.2\dot q_1=0.04-0.1\dot q_2$。所以
+\[
+ \dot q_2=\frac{-0.02}{0.1}=-0.2,\quad
+ \dot q_1=\frac{0.04-0.1(-0.2)}{0.2}=0.3,\qquad \boxed{\dot q=(0.30,-0.20)^{\mathsf T}\,\mathrm{rad/s}} .
+\]
+\howto{4}{预测下一帧}像素速度为 $-(500/0.5)(0.04,-0.02)=(-40,20)$ 像素每秒。相机平移速度保持 $0.1\,\mathrm s$ 时，形心移动 $(-4,2)$ 像素，到达 $\boxed{(336,232)}$。
+\checkstep{新误差 $(16,-8)$ 是原来的 $0.8$ 倍。若手眼坐标不重合，应先变换速度，再使用对应的机器人雅可比。}
+\handout{教材第15.5节，印刷页392--395。V2 的分式求导对应式（15-59）至（15-64）。}
+
+\clearpage

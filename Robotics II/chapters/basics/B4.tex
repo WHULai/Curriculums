@@ -1,0 +1,17 @@
+\startwith{手上受一个力，肩和肘分别要扛多少？}{第5章第59--62页。第62页用 $h$ 表示末端力，本题改用 $f$。手腕与关节的物理量不要混用。}
+\pictwo{3.6}{5-passive}{5-jacobian}{左为第59页的机械弹性元件。右为第62页的推导。先认出右图里的 $\Delta p=J\delta q$ 和 $\tau_h=J^{\mathsf T}h$。}
+\idea{先学会读一列}把自己的上臂和前臂当两根连杆。肩和肘分别转过的角度写成一列，叫 $\delta q$。手在水平和竖直方向各移动多少，也写成一列，叫 $\delta x$。这里的 $\delta$ 表示只动一小点，方便把弯曲的运动近似成直线。
+\[
+ \begin{bmatrix}\delta x_1\\\delta x_2\end{bmatrix}
+ =
+ \underbrace{\begin{bmatrix}0.2&0.1\\0&0.1\end{bmatrix}}_{J}
+ \begin{bmatrix}\delta q_1\\\delta q_2\end{bmatrix}
+ =
+ \begin{bmatrix}0.2\delta q_1+0.1\delta q_2\\0\delta q_1+0.1\delta q_2\end{bmatrix}.
+\]
+\noindent $J$ 叫雅可比矩阵，每列告诉你只动一个关节时手会往哪走。比如第二关节单独转 $0.01$ 弧度，手在两个方向各移动 $0.1(0.01)=0.001$ 米。注意这里的 $J$ 是一张系数表，和 A1 的转动惯量含义不同。
+\wordtable{
+$J^{\mathsf T}$ & 转置，就是把原来的第一列横着写成第一行，第二列横着写成第二行。位移从关节传到手用 $J$，力从手折回关节用 $J^{\mathsf T}$。\\
+$K_x,K_q$ & 末端刚度、关节刚度。$\operatorname{diag}(200,800)$ 表示从左上到右下依次填 200、800，其余位置填 0。\\
+两次换算 & 先用 $J$ 算出手偏了多少，再用刚度 $K_x$ 算手上要加多大的力，最后用 $J^{\mathsf T}$ 折回关节力矩。算式从右往左读。\\}
+\tryone{只有水平方向的 $4\,\mathrm N$。第一关节对应 $J$ 的第一列 $(0.2,0)^{\mathsf T}$。力矩是多少？}{转置以后第一行就是 $(0.2,0)$。对齐两项相乘再相加，$0.2\times4+0\times0=0.8\,\mathrm{N\,m}$。}

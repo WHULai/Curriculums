@@ -5,7 +5,7 @@
 \input{letterfonts}
 \usepackage{tabularx}
 \usepackage{needspace}
-\graphicspath{{img/}}
+\graphicspath{{img/}{img/lecture/}}
 
 \IfFontExistsTF{Source Han Sans}
   {\setCJKsansfont{Source Han Sans}\setCJKmonofont{Source Han Sans}}
@@ -15,11 +15,12 @@
 \hypersetup{
   pdftitle={《机器人学 II》期末复习册},
   pdfauthor={魏崃},
-  pdfsubject={机器人驱动器、传感技术、视觉、控制与强化学习},
+  pdfsubject={单关节与力控制、机器视觉、相机标定、图像计算、机器人传感},
   linkcolor=whusakura!62!black
 }
 \title{\includegraphics[width=7cm]{whu-logo.png}\\
-  \Huge{《机器人学 II》期末复习册}}
+  \Huge{《机器人学 II》期末复习册}\\[0.55em]
+  \Large{笔试图解 · 填空与选择 · 简答与计算}}
 \author{魏崃\thanks{\href{mailto:lai-wei@whu.edu.cn}{lai-wei@whu.edu.cn}}}
 \date{2026年11月21日\\\includegraphics[width=1.5in]{qrcode.png}}
 
@@ -33,6 +34,7 @@
   \noindent\textbf{解析}\enspace\ignorespaces
 }
 \allowdisplaybreaks[1]
+\input{chapters/practice-layout}
 
 \begin{document}
 
@@ -40,18 +42,39 @@
 \maketitle
 \newpage
 \hypersetup{pageanchor=true}
+\renewcommand{\contentsname}{复习目录}
 \pdfbookmark[section]{\contentsname}{toc}
 \setcounter{tocdepth}{1}
 \tableofcontents
 
 \input{chapters/review-guide}
-\input{chapters/01-actuators}
-\input{chapters/02-sensing}
-\input{chapters/03-image-formation}
-\input{chapters/04-image-processing}
+\input{chapters/practice}
+
+% 按复习顺序排版，章号仍与原笔记和讲义对应。
+\setcounter{chapter}{4}
 \input{chapters/05-robot-control}
-\input{chapters/05-control-homework}
+\setcounter{chapter}{2}
+\input{chapters/03-image-formation}
+\addtocontents{toc}{\protect\newpage}
+\input{chapters/04-image-processing}
+\setcounter{chapter}{1}
+\input{chapters/02-sensing}
+\input{chapters/quick-check}
+\input{chapters/lecture-map}
+
+% 驱动、强化学习均有独立授课材料，留作按需查阅。
+\setcounter{chapter}{0}
+\input{chapters/01-actuators}
 \setcounter{chapter}{6}
 \input{chapters/07-reinforcement-learning}
+
+% 仅从 with-coursework.tex 编译时，附加原作业和教材拓展。
+\ifdefined\IncludeCoursework
+  \input{chapters/ppt-extra}
+  \input{chapters/visual-servo-extra}
+  \input{chapters/calibration-extra}
+  \input{chapters/sensing-extra}
+  \input{chapters/05-control-homework}
+\fi
 
 \end{document}

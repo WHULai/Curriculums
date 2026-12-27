@@ -1,16 +1,11 @@
-\chapter{基于强化学习的机器人控制}
+\chapter{补充练习：强化学习控制}
 \label{chap:reinforcement-learning}
+\handout{第7章课件第3--11张。}
 
-\begin{focusbox}{本章复习路线}
-先把机器人任务写成马尔可夫决策过程，再用回报和优势解释 PPO 如何更新控制策略。比较动作模仿中的参考轨迹与动作先验，最后理解世界模型如何预测动作后果。复习时可对照第7章课件第3--11张。第13--18张的全身控制项目与训练加速案例用于拓展。
-\end{focusbox}
-
-\section{从闭环控制任务到 MDP}
-
-\dfn{马尔可夫决策过程（MDP）}{离散时间下，智能体在状态 $s_t\in\mathcal S$ 按策略 $\pi(a_t\mid s_t)$ 选择动作 $a_t\in\mathcal A$。环境按转移规律 $P(s_{t+1}\mid s_t,a_t)$ 到达下一状态并给出奖励 $r_{t+1}$。折扣因子为 $\gamma$。马尔可夫性要求给定当前状态和动作后，下一步的条件分布与更早的历史无关。}
-
-以四足机器人的速度跟踪为例，可按下表写出任务。仿真中的完整状态用于描述转移，部署时还要写明策略实际能观测到哪些量。
-
+\section{如何描述一个速度跟踪任务？}
+\pictwo{4.25}{7-run}{7-mdp}{第7章讲义第1、3页。先看机器人如何移动，再沿箭头找出观测、动作、奖励分别在哪里。}
+\qs{写出 MDP}{四足机器人要跟踪给定速度，如何选状态、观测、动作、转移与奖励？只用关节角是否足够？}
+\idea{拿刚学走路的机器狗作例子}你希望它每秒向前走 1 米。它每隔很短的时间读一次身体姿态和速度，挑一个动作，走了才知道有没有更接近目标。把这种一轮又一轮的决策过程列清楚，就是题目要求的 MDP（马尔可夫决策过程）。
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{@{}p{2.8cm}X@{}}
@@ -19,18 +14,20 @@
 \midrule
 状态 $s_t$ & 机身姿态与速度、关节角与角速度、接触状态、地形及目标速度。 \\
 观测 $o_t$ & 可由编码器、惯性传感器或状态估计器得到的量，以及目标速度命令。 \\
-动作 $a_t$ & 如各关节的目标角度，由底层伺服转换为力矩。动作也可以直接定义为力矩，此时需重新说明范围和执行接口。 \\
+动作 $a_t$ & 给底层伺服的关节目标角度，或直接给定驱动力矩。 \\
 转移 $P$ & 动力学、地面接触与扰动共同决定姿态和速度如何变化。 \\
 奖励 $r_{t+1}$ & 惩罚速度跟踪误差与能耗，跌倒时给终止惩罚。写清每项对应的行为，权重决定训练中的取舍。 \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\begin{figure}[htbp]
+\noindent 马尔可夫性要求给定状态和动作后，下一状态的条件分布与更早历史无关。同一关节角可以对应正转或反转，单次角度读数缺少速度信息。部署时可用状态估计或观测历史弥补。策略 $\pi(a_t\mid s_t)$ 选择动作，环境按 $P(s_{t+1}\mid s_t,a_t)$ 转移，返回奖励 $r_{t+1}$。图中的策略参数更新发生在训练阶段。
+
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
     block/.style={draw=black!50, rounded corners=2pt, fill=whusakura!15,
-      align=center, minimum height=10mm, text width=35mm},
+      align=center, minimum height=8mm, text width=40mm},
     path arrow/.style={-{Latex[length=2mm]}, thick, draw=black!70}
   ]
     \node[block] (env) {机器人与环境};
@@ -39,7 +36,7 @@
       node[above] {$o_t$} ([yshift=2.3mm]policy.west);
     \draw[path arrow] ([yshift=-2.3mm]policy.west) --
       node[below] {$a_t$} ([yshift=-2.3mm]env.east);
-    \node[block, below=13mm of policy] (update) {依据交互数据更新参数};
+    \node[block, below=8mm of policy] (update) {依据交互数据更新参数};
     \draw[path arrow] (env.south) |- node[pos=.72,below] {$r_{t+1}$ 等} (update.west);
     \draw[path arrow] (update.north) -- (policy.south);
   \end{tikzpicture}
@@ -47,60 +44,55 @@
   \label{fig:rl-feedback}
 \end{figure}
 
-\nt{仅给关节角时，同一角度可能对应相反的转动方向，下一时刻姿态也会不同。此时要补角速度等状态量；若部署时只能得到部分观测，可以用观测历史或状态估计弥补。图 \ref{fig:rl-feedback} 中的参数更新属于训练过程，部署时可以直接用已训练策略产生动作。}
-
-\section{折扣回报、状态价值与优势}
-
-若回合在 $T$ 时刻终止，$r_{t+1}$ 表示执行第 $t$ 个动作后收到的奖励，则
-\[
-G_t=\sum_{k=0}^{T-t-1}\gamma^k r_{t+k+1}
-   =r_{t+1}+\gamma G_{t+1},\qquad G_T=0.
-\]
-有限回合常取 $0\le\gamma\le1$，无限时域通常取 $\gamma<1$ 并假设奖励有界。$G_t$ 是一条轨迹上的回报，价值函数则对未来随机结果求期望。
-\begin{align*}
-V^\pi(s)&=\mathbb E_\pi[G_t\mid s_t=s],\\
-Q^\pi(s,a)&=\mathbb E_\pi[G_t\mid s_t=s,\ a_t=a],\\
-A^\pi(s,a)&=Q^\pi(s,a)-V^\pi(s).
-\end{align*}
-计算 $Q^\pi$ 时先执行指定动作 $a$，后续按 $\pi$。$A^\pi>0$ 表示这个动作优于该状态下策略的平均表现，即使即时奖励为负也可能如此。用价值网络可以构造一步优势估计
-\[
-\delta_t=r_{t+1}+\gamma(1-d_{t+1})V_\phi(s_{t+1})-V_\phi(s_t),
-\]
-其中 $d_{t+1}=1$ 表示到达真正的终止状态。讲义提及的广义优势估计（GAE）以折扣加权方式累加后续的时序差分残差。
-
-\ex{用折扣回报比较动作}{
+\ifdefined\IncludeCoursework
+\clearpage
+\section{回报、优势与 PPO 裁剪}
+\noindent\textbf{先懂奖励和回报}\quad 奖励是刚做完一步得到的分数。回报是从这一步起，所有分数按早晚打折后加在一起。$\gamma$ 是折扣因子。$\gamma=0.9$ 表示下一步的 1 分折成现在的 0.9 分，再晚一步就乘 $0.9^2$。
+\qs{用折扣回报比较动作}{
 若两种确定的两步路线奖励依次为 $(-1,8)$ 和 $(3,0)$，最后一步后终止。取 $\gamma=0.9$，求两条路线的回报，并求第一条路线严格优于第二条的折扣因子范围。}
 
-\sol 由回报定义，$G_{\mathrm{A}}=-1+8\gamma$，$G_{\mathrm{B}}=3$。取 $\gamma=0.9$ 时，$G_{\mathrm{A}}=6.2>3$。令 $-1+8\gamma>3$ 得 $\gamma>0.5$。第一条路线承受一步即时损失，回报比较取决于第二步奖励的权重。
+\begin{center}
+\begin{tikzpicture}[guidefont]
+\foreach \y/\route/\fst/\snd/\tot/\col in {1.2/A/-1/8/6.2/myb,0/B/3/0/3/myexampleti}{
+  \node at(0,\y){路线 $\route$};
+  \node[draw=\col,fill=\col!5,minimum width=2.2cm]at(2.6,\y){现在 $\fst$};
+  \draw[->,\col](3.8,\y)--(6.7,\y)node[midway,above]{下一步 $\times0.9$};
+  \node[draw=\col,fill=\col!5,minimum width=2.2cm]at(7.9,\y){之后 $\snd$};
+  \node[right,\col] at (9.2,\y){总回报 $\tot$};}
+\end{tikzpicture}
+\end{center}
+\sol 由回报定义，$G_{\mathrm{A}}=-1+8\gamma$，$G_{\mathrm{B}}=3$。当 $\gamma=0.9$ 时，$G_{\mathrm{A}}=6.2>3$。在 $0\leq\gamma\leq1$ 内解 $-1+8\gamma>3$，得 $0.5<\gamma\leq1$。
+\checkstep{把 $-1+8\gamma>3$ 两侧同时加 1，再除以 8，得到 $\gamma>4/8$。若恰好取 $0.5$，两条路线回报都是 3，所以不能把等号算进去。}
 
-\section{PPO 的裁剪目标}
+\noindent 回报递推式为 $G_t=r_{t+1}+\gamma G_{t+1}$，终止时 $G_T=0$。$V^\pi(s)$ 是给定状态的期望回报，$Q^\pi(s,a)$ 还指定了第一步动作。优势 $A^\pi=Q^\pi-V^\pi$ 衡量该动作比策略平均表现好多少。
 
-\keypoint{复习重点} \quad 对同一个已采样的状态和动作，先算新旧策略比率，再根据优势正负取两个目标项的较小值。
+\qs{回合终止}{到达终点的最后一次转移给出奖励 $5$，当前价值估计为 $3$，$\gamma=0.9$。一步优势估计是多少？}
+\sol 一般式为 $\delta_t=r_{t+1}+\gamma(1-d_{t+1})V(s_{t+1})-V(s_t)$。此步 $d_{t+1}=1$，后续价值项为零，故 $\delta=5-3=2$。最后一次转移的即时奖励仍计入。
+\tryone{若还没结束，下一状态估计还能得 4 分，其他条件不变，结果呢？}{此时 $d=0$，下一状态的贡献重新出现，$\delta=5+0.9(4)-3=5.6$。区分是否真的终止，决定最后那项能不能保留。}
 
-对旧策略 $\pi_{\theta_{\mathrm{old}}}$ 采样得到的轨迹，记
-\[
-\rho_t(\theta)=
-\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)},\qquad
-L^{\mathrm{clip}}(\theta)
-=\mathbb E_t\!\left[
-  \min\!\left\{\rho_t\widehat A_t,\,
-  \operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\widehat A_t\right\}
-\right].
-\]
-连续动作使用同一点处的概率密度。$\widehat A_t$ 是该批数据的优势估计，目标是最大化 $L^{\mathrm{clip}}$。写成单个样本的形式可直接看出裁剪方向：
-\[
-\ell_t=
-\begin{cases}
-  \min(\rho_t,1+\epsilon)\widehat A_t,&\widehat A_t\ge 0,\\[2pt]
-  \max(\rho_t,1-\epsilon)\widehat A_t,&\widehat A_t<0.
-\end{cases}
-\]
-正优势动作的概率继续增大，以及负优势动作的概率继续减小，超过相应阈值后都无法继续提高这个样本的目标。另一方面，目标仍会惩罚正优势动作概率的过度减小和负优势动作概率的过度增大。
-
-\ex{比较正优势与负优势的裁剪方向}{
+\clearpage
+\noindent{\large\bfseries\color{myexampleti} PPO 的裁剪怎么读？}\par
+\idea{先认出概率和比率}策略是机器人在当前情形下如何选动作的规则。一个动作过去被选中的概率为 0.4，现在变成 0.56。新概率除以旧概率是 1.4，表示现在是过去的 1.4 倍。比率可以大于 1，概率不可以。
+\begin{center}
+\begin{tikzpicture}[guidefont,x=11cm]
+ \fill[myexamplefr!45](.8,-.25)rectangle(1.2,.25);
+ \draw[->](.5,0)--(1.55,0);
+ \foreach \x in {.6,.8,1,1.2,1.4}{\draw(\x,-.12)--(\x,.12)node[below=9pt]{$\x$};}
+ \draw[guidearrow,myr](.6,.5)--(.8,.5);
+ \draw[guidearrow,myr](1.4,.5)--(1.2,.5);
+ \node[myexampleti] at(1,.6){裁剪范围};
+\end{tikzpicture}
+\creditline{红箭头显示越界时怎样把数拉回区间边缘。原值还要保留，最后两个乘积取较小者。}
+\end{center}
+\qs{比较正优势与负优势的裁剪方向}{
 设旧策略在同一状态下对已采样动作的概率为 $0.40$，取 $\epsilon=0.20$。分别计算新概率为 $0.56$ 和 $0.24$ 时，在 $\widehat A_t=2$ 与 $\widehat A_t=-2$ 下的单样本目标。}
 
-\sol 新概率为 $0.56$ 时，$\rho_t=1.4$，裁剪成 $1.2$；新概率为 $0.24$ 时，$\rho_t=0.6$，裁剪成 $0.8$。
+\noindent 两个比率分别为 $0.56/0.40=1.4$ 和 $0.24/0.40=0.6$。裁剪区间的两端是 $1-0.2=0.8$ 与 $1+0.2=1.2$。所以前者压到 1.2，后者抬到 0.8。两个版本都要留下来做乘法。
+\sol $\rho_t$ 表示比率，$\widehat A_t$ 是估计的优势。优势为正表示这个动作比原先预想的好，负数则更差。$\operatorname{clip}$ 表示区间外截到边界，区间内保留原值。先求比率 $\rho_t=\pi_{\rm new}(a_t\mid s_t)/\pi_{\rm old}(a_t\mid s_t)$，然后取
+\[
+ \ell_t=\min\big\{\rho_t\widehat A_t,\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\widehat A_t\big\}.
+\]
+新概率为 $0.56$ 时，$\rho_t=1.4$，裁剪成 $1.2$；新概率为 $0.24$ 时，$\rho_t=0.6$，裁剪成 $0.8$。
 \begin{center}
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -112,10 +104,16 @@ $0.6$ & $\min(1.2,1.6)=1.2$ & $\min(-1.2,-1.6)=-1.6$ \\
 \end{tabular}
 \end{center}
 
-训练时，Actor 根据观测生成动作，Critic 估计价值。用当前策略采集一批交互轨迹，计算回报和优势后，对同一批数据做数轮小批量更新。随后用更新后的策略重新采样。$1\pm\epsilon$ 约束的是目标里的裁剪项；训练后的实际比率仍可能越界。
+训练时，Actor 根据观测生成动作，Critic 估计价值。$1\pm\epsilon$ 约束的是目标里的裁剪项；训练后的实际比率仍可能越界。
 
-\section{动作模仿与世界模型}
+\idea{单独看最容易错的一格}新概率 0.56 对应比率 1.4，裁剪后是 1.2。若优势为 $-2$，则原值乘积为 $-2.8$，裁剪乘积为 $-2.4$。数轴上 $-2.8$ 更靠左，因此较小的是 $-2.8$。
+\trap{先乘带符号的优势，再选较小值。若先在两个比率中取小，负优势的两项都会选反。连续动作使用同一点处的概率密度。}
 
+\fi
+\clearpage
+\section{动作模仿与模型预测}
+\lookat{5.8}{7-imitate}{人举起手，机器人要学什么？}{可以用示范中的动作当作学习目标，也可以把接近示范姿态的程度作为奖励。若还知道机器怎样响应动作，就能先预测，再选择下一步的动作。\creditline{第7章讲义第6页。}}
+\qs{给定示范轨迹和环境模型，各能做什么？}{比较 DeepMimic、AMP 和世界模型所用的数据，说明各自如何影响动作选择。}
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{@{}p{3.1cm}X X@{}}
@@ -129,20 +127,15 @@ AMP & 真实示范和策略产生的相邻状态片段。 & 判别器学习区�
 \end{tabularx}
 \end{center}
 
-世界模型可将观测及历史编码成潜在状态 $z_t$，再用 $p_\phi(z_{t+1}\mid z_t,a_t)$ 描述潜在转移。Dreamer 的训练循环是采集交互序列、拟合模型、在模型中展开轨迹以更新策略与价值函数，再回到环境验证并采集。模型误差可随预测步数累积，尤其要留意接触工况与训练数据覆盖范围。
+例如 Dreamer 从交互数据拟合世界模型，在模型中展开轨迹，更新策略与价值函数，再回到环境验证。
 
-\Needspace{22\baselineskip}
-\begin{focusbox}{拓展：世界模型与滚动优化}
-《世界模型、AGI 与具身智能》专题第7--8、13及18张把动作后果预测接到控制闭环。以预测控制为例，控制周期内用当前估计和模型预测未来若干步，按任务代价及关节、接触等约束优化动作序列。执行首个动作，重新观测，再滚动优化。这里的模型提供预测，优化器处理目标与约束，底层控制器负责跟踪执行。
-\end{focusbox}
-
-\section{自测}
-
-\qs{从观测到状态}{若只记录当前关节角，如何用一个例子说明它可能不满足马尔可夫性？}
-\sol 两次经过同一关节角时可能分别正转和反转；同样控制输入下，下一关节角一般不同。补上角速度后，状态包含了这部分动力学信息。
-
-\qs{回合终止}{到达终点的最后一次转移给出奖励 $5$，当前价值估计为 $3$，$\gamma=0.9$。一步优势估计是多少？}
-\sol 此步到达真正的终止状态，后续价值项为零，故 $\delta=5-3=2$。最后一次转移的即时奖励仍计入。
-
-\qs{模型的角色}{分别用一句话解释 AMP 的判别器与世界模型提供了什么信息。}
-\sol 判别器给出动作片段与示范风格的一致程度，作为训练奖励。世界模型根据状态与动作预测后续状态或奖励，为训练或规划提供预测轨迹。
+\idea{把三种方法放到一次跳跃里看}有逐帧示范，就能比较机器人此刻的膝盖角度和示范差多少。只要求动作像人，可以让判别器给整段起跳动作打分。若要预判会不会落到台阶上，就让模型预测几个候选动作之后的身体位置。
+\qs{策略更新为什么要限制幅度？}{某次尝试走得更好，就把这种动作出现的概率一次提高很多，可能有什么问题？}
+\sol 第7章第4张把 PPO 的目的概括为限制一次更新幅度。偶尔走好一步，未必说明所有时候都该这样走。若一次把策略改得太多，原来学会保持平衡的动作也可能变差。PPO 在目标函数中限制一部分过度更新带来的额外收益，让学习更平稳。
+\tryone{要学会一种接近示范的步态，和提前预测迈出一步会不会踩空，分别应找表里的哪一行？}{前者找模仿类方法。若重在动作风格，可看 AMP。后者需要预测动作的后果，找世界模型。}
+\ifdefined\IncludeCoursework
+\clearpage
+\qs{滚动优化为什么只执行首步？}{若已预测出未来若干步的最优动作，为什么下一周期还要再算？}
+\sol 模型误差和外部扰动会使实际状态偏离预测。先执行首个动作，重新观测后按当前状态和约束重算剩余轨迹，能及时修正后续动作。参见《世界模型、AGI 与具身智能》专题第7--8、13及18张。
+\tryone{模型预估走三步能到目标。走完第一步后，发现脚向左滑了 5 厘米，剩下两步还照旧吗？}{先把真实落脚点作为新的起点，再预测接下来的几步并选第一个动作。每轮都这样重算，就是滚动优化。}
+\fi

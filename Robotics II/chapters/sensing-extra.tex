@@ -1,0 +1,63 @@
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{传感拓展　译码、载荷与标定}
+\noindent{\large\bfseries\color{myexampleti} 传感拓展\quad 四倍频、减速器与格雷码}\par\medskip
+\qs{增量式编码器的转角和转速}{电机编码器 A 相每转 $1024$ 个完整周期，A、B 相所有边沿均计数。$40\,\mathrm{ms}$ 内计数净增 $128$，采用 A 超前 B 为正向的约定。求电机角增量与平均转速。若电机经同向理想 $8{:}1$ 减速器带动关节，再求关节侧数值。}
+
+\noindent 按题意 A 超前 B 为正，A、B 两路每个边沿均计数。关节端有同向 $8{:}1$ 减速器。
+\noindent 一周期中 A 相与 B 相各有一次上升沿和一次下降沿。把这四个跳变都数进去，每转读数就是 $1024\times4$。时间先从毫秒换成秒，$40\,\mathrm{ms}=0.040\,\mathrm s$。
+\sol 四倍计数时 $C=4096$，所以电机轴一计数对应 $360^\circ/4096=0.08789^\circ$。窗口内角增量及平均转速为
+\[
+\Delta\theta_m=\frac{128}{4096}\,360^\circ=11.25^\circ,
+\qquad n_m=\frac{128}{4096\times0.040}\,60=46.875\,\mathrm{rpm}.
+\]
+关节角增量为 $1.40625^\circ$，平均转速为 $5.859375\,\mathrm{rpm}$。角增量和速度都带正号。若换用 A 相单边沿计数，同一实际转角只产生 $32$ 个计数，重新用 $C=1024$ 换算也得到同样的角增量。
+
+\idea{先读相邻码字}格雷码相邻刻度只改变一位。换成二进制时先照写最高位，随后用上一位二进制与当前格雷码做异或。异或 $\oplus$ 表示相同为 0，不同为 1。
+\qs{绝对式编码器的格雷码译码}{四位单圈绝对式编码器采用反射格雷码，当前输出 $1000$，设自然二进制零码对应 $0^\circ$，正向每级角度按均匀格点换算。求角度标称值。}
+
+\noindent 把输入的格雷码写成 $1\,0\,0\,0$。第一位照抄 1，以后每次都拿刚刚写下的 1 与下一位 0 比。它们不同，所以连续得到三个 1。自然二进制值为 $8+4+2+1$。
+\sol 逐位异或有 $b_3=1$、$b_2=1\oplus0=1$、$b_1=b_0=1$，得到自然二进制 $1111=15$。每级分辨角 $360^\circ/16=22.5^\circ$，标称位置为 $15\times22.5^\circ=337.5^\circ$。原码 $1000$ 与下一圈零码 $0000$ 也只相差一位。
+
+\noindent\textbf{换数据时先判断每转计数。}若 A 相有 $P$ 个完整周期，按单边、双边或 A/B 全边沿取 $m=1,2,4$，则 $C=mP$。若手册已给解码后的每转计数，直接用这个数作 $C$。
+\[
+ \theta-\theta_{\rm ref}=\frac{2\pi n_c}{C},\qquad
+ \bar\omega=\frac{2\pi\Delta n_c}{C\Delta t},\qquad
+ \Delta\theta_{\text{绝对式}}=\frac{360^\circ}{2^n}.
+\]
+\qs{分辨角相同，断电重启表现也相同吗？}{比较 12 位单圈绝对编码器与每转 1024 周期、四倍计数的增量编码器。解释 A、B、Z 各自的用途。}
+\sol 两者名义分辨角均为 $360^\circ/4096$。绝对式可直接译出圈内位置，多圈数要另行保存。格雷码相邻码字只变一位，降低边界跳码风险。增量式要从参考点累计带符号计数。A、B 相差四分之一周期，先后顺序判方向，Z 相通常每转给一个参考脉冲。丢失计数后要重建参考。低速计数过少可测相邻边沿的时间。倍频改善名义分辨率，精度仍受偏心、间隙等影响。
+
+\clearpage
+\noindent{\large\bfseries\color{myexampleti} 传感拓展\quad 腕部六维力测量与关节力矩}\par
+\qs{腕部测力中的参考点}{传感器与接触点的坐标轴平行。从腕部传感器原点 $O$ 指向接触点 $C$ 的位置向量为 $(0.06,0.02,0)^{\mathsf T}\,\mathrm m$。接触点有力 $\boldsymbol F_C=(0,0,20)^{\mathsf T}\,\mathrm N$ 和力矩 $\boldsymbol M_C=(0,0,0.10)^{\mathsf T}\,\mathrm{N\,m}$。求关于 $O$ 的六维载荷。}
+
+\picthree{2.8}{2-wrist}{2-mounted}{2-force}{第2章讲义第19页。腕部传感器、安装位置和六个分量。先确定力矩相对于哪个点。}
+\sol 力分量保持原值，力作用点平移造成附加力矩
+\[
+\boldsymbol r_{OC}\times\boldsymbol F_C
+=\begin{bmatrix}0.02\times20\\-0.06\times20\\0\end{bmatrix}
+=\begin{bmatrix}0.40\\-1.20\\0\end{bmatrix}\,\mathrm{N\,m}.
+\]
+故关于腕部原点的力矩为 $(0.40,-1.20,0.10)^{\mathsf T}\,\mathrm{N\,m}$，与力 $(0,0,20)^{\mathsf T}\,\mathrm N$ 组成六维载荷。若已知腕部读数并要换算到接触点，则减去上述附加力矩。
+
+\checkstep{沿 $z$ 方向的力对 $x$ 轴贡献 $0.02(20)=0.4$，对 $y$ 轴贡献 $-0.06(20)=-1.2$。绕 $z$ 轴的力矩只有题给的 $0.10$。}
+\lookat{4.4}{2-joint}{参考点换了，力矩为什么会变？}{同样推力用在门把手上比用在门轴旁容易开门，因为离门轴更远。图中从电机到负载有一段传动链，引用力矩时要先说清楚相对于哪根轴或哪个点。\creditline{第2章讲义第18页。}}
+\tryone{若接触点恰好落在腕部传感器原点，还会多出什么力矩？}{位移向量为零，叉乘 $\boldsymbol r\times\boldsymbol F$ 为零。接触点原本就有的 $0.10\,\mathrm{N\,m}$ 力矩仍保留。}
+\clearpage
+\noindent{\large\bfseries\color{myexampleti} 腕部测力\quad 读数、校准与反推}\par\medskip
+\qs{六维载荷怎样从读数恢复？}{比较关节式与腕部传感器。已知读数满足 $\mathbf y=\mathbf A\boldsymbol w+\mathbf b$，如何解出载荷？只测法向力能定位作用点吗？}
+\idea{读数怎样变成牛顿？}空载时仪表也可能不归零，先记下这份偏差 $\mathbf b$。若某路每 1 N 增加 2 个刻度，空载为 3，测到 13，那实际力就是 $(13-3)/2=5$ N。多路同时测，表格 $\mathbf A$ 记录各路受每种载荷影响的大小。
+\sol 关节传感器通常测单轴转矩。弹性元件受载，应变片有 $\Delta R/R=K_g\varepsilon$，单臂电桥小信号输出幅值约为 $|U_eK_g\varepsilon|/4$，极性由接线决定。腕部六维力传感器输出指定参考点的 $\boldsymbol w=(F_x,F_y,F_z,M_x,M_y,M_z)^{\mathsf T}$。先扣除零偏 $\mathbf b$，方阵可逆时 $\boldsymbol w=\mathbf A^{-1}(\mathbf y-\mathbf b)$，多通道满列秩时可用最小二乘。单个法向力值无法区分不同作用线，六维读数中的力矩可提供偏移信息。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.405\linewidth]{02-six-axis-structures.png}
+\caption{腕部六维力传感器的几种弹性体结构。取自《第2章：机器人传感技术》第20张。}
+\label{fig:six-axis-structures}
+\end{figure}
+
+\qs{能否从电流直接读出末端力？}{写出从电流到外力的估计步骤，并指出不能唯一反求的情形。}
+\sol 电流给电磁转矩 $\tau_e=K_t i_a$。先作传动折算，再按 $M\ddot q+h=\tau+\tau_{\rm ext}$ 计算残差 $\tau_{\rm ext}=M\ddot q+h-\tau$。用同一参考点、同一坐标系的 $J^{\mathsf T}\boldsymbol w_{\rm ext}=\tau_{\rm ext}$ 求外力。若 $J$ 不满行秩，可能有多个载荷产生相同的残差。还须考虑摩擦误差及多点接触。
+\tryone{在已扣掉重力和摩擦、雅可比为单位矩阵的简单模型里，理论所需力矩为 6，电机只提供 4，剩余从哪里来？}{外界提供 $6-4=2$。有多个接触点时，同样的总效果可能来自不同位置，单看电流不能分开。}
+
+\clearpage

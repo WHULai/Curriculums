@@ -1,0 +1,27 @@
+\startwith{横轴的 2 和柱子高 2，说的是同一件事吗？}{第4章第32页。下面用本题八个像素搭一幅小图，再用它练一遍计数。}
+\begin{center}
+\begin{tikzpicture}[guidefont]
+ \foreach \x/\y/\val/\shade/\txt in {0/1/0/100/white,1/1/1/66/white,2/1/0/100/white,3/1/2/33/black,0/0/0/100/white,1/0/3/0/black,2/0/1/66/white,3/0/0/100/white}{
+   \filldraw[draw=mygr!40,fill=black!\shade](\x,\y)rectangle++(1,1);
+   \node[\txt]at(\x+.5,\y+.5){\bfseries\val};}
+ \node at(2,-.5){八个像素的一种排法};
+ \draw[guidearrow,myb](4.65,1)--(6.65,1)node[midway,above]{数一数};
+ \begin{scope}[shift={(7.55,0)},y=.72cm]
+  \draw[gray,->](0,0)--(5.6,0)node[right]{灰度};
+  \draw[gray,->](0,0)--(0,4.7)node[left]{个数};
+  \foreach \v [count=\k from 0] in {4,2,1,1}{
+   \foreach \i in {1,...,\v}\filldraw[myb!70,draw=white](\k*1.2+.55,\i-1)rectangle++(.83,1);
+   \node[above]at(\k*1.2+.96,\v){\v};
+   \node[below]at(\k*1.2+.96,0){\k};}
+ \end{scope}
+\end{tikzpicture}
+\creditline{这里灰度只有 0、1、2、3 四种。灰度为 0 的格子有四个，所以最左边的柱子高 4。}
+\end{center}
+\idea{直方图到底保存了什么？}把同样亮的像素归为一堆，只看每堆几个。把照片里的两个像素交换位置，每堆的数量不变。直方图能告诉你整体偏亮还是偏暗，却不能告诉你物体在照片的哪一边。
+\wordtable{
+位数与 $L$ & 每一位有 0 或 1 两种可能。两位就有 00、01、10、11 四种组合，对应灰度 0、1、2、3。$L$ 是可用灰度级数，最大编号为 $L-1$。\\
+$k,n_k,N$ & $k$ 是灰度编号，$n_k$ 是该灰度出现的次数。$N$ 是像素总数。$n_k/N$ 是这一堆占全图的比例，叫频率。\\
+$F(k)$ & 累计频率。先从最暗的 0 一直数到 $k$，包括 $k$ 自己，再除以全部像素数。比如 $F(0)=4/8$。\\
+$\lfloor\ \rfloor$ & 向下取整，取不超过括号内数字的最大整数。$2.99$ 也只能取 2。$s_k$ 是重新分配给旧灰度 $k$ 的新编号。\\}
+\idea{为什么要均衡化}如果很多像素挤在很窄的一段亮度里，细节不容易分辨。用累计比例来安排新亮度，能把许多拥挤的灰度拉开。只有八个像素时，取整也会让几级合在一起，输出柱子未必等高。
+\tryone{灰度 2 的频数和累计频数各是多少？}{灰度恰好为 2 的只有 1 个。不超过 2 的有 $4+2+1=7$ 个。所以频数是 1，累计频数是 7，累计频率为 $7/8$。}

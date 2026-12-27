@@ -1,89 +1,41 @@
-\chapter{机器人驱动器}
+\chapter{补充练习：机器人驱动器}
 \label{chap:actuators}
+\handout{配合 \hyperref[task:A2]{A2} 复习。第1章的 $K_t,K_e,J,B$ 对应第5章的 $k_a,k_b,J_{\rm eff},f_{\rm eff}$。这里用减速比 $N=1/n$。}
 
-\begin{focusbox}{本章复习路线}
-驱动器把电能、液压能或气动能转换为关节的机械功。复习时沿着\textbf{电流产生转矩、转速产生反电动势、传动改变关节转速和转矩}这条线推导。给定一项关节动作，要能从关节需求算到电机工作点，并说明转速、峰值转矩和连续发热分别由什么限制。
-\end{focusbox}
+\section{工作点、功率与矩速曲线}
+\qs{由端电压求工作点}{设 $U=24\,\mathrm V$、$R=2\,\Omega$、$K_t=0.10\,\mathrm{N\,m/A}$、$K_e=0.10\,\mathrm{V\,s/rad}$。忽略机械损耗，稳态负载转矩为 $0.30\,\mathrm{N\,m}$。求电流、转速、轴功率，并检验功率平衡。}
 
-\section{驱动单元与驱动方式}
-
-机器人驱动单元通常由动力源、功率放大器或驱动器、执行元件及传动机构组成。控制器输出指令，功率放大器按指令调节供给执行元件的功率，电机、液压缸或气缸产生机械运动，传动机构再将运动和转矩送至关节。旋转系统的机械功率为 $P=\tau\omega$，直线系统为 $P=Fv$。
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.78\linewidth]{01-actuation-system.png}
-\caption{动力源、功率放大器、执行元件和传动装置。取自《Actuators》PDF 第24页。}
-\label{fig:actuation-system}
-\end{figure}
-
-\begin{table}[htbp]
-\centering\small
-\begin{tabularx}{\linewidth}{@{}l X X@{}}
-\toprule
-方式 & 工作特点 & 选型与应用 \\
-\midrule
-电动 & 电机由电压、电流驱动，便于与编码器组成精确伺服。电机通电保持负载时会产生铜损。 & 常见于工业机器人关节。校核发热、供电和制动保持需求。 \\
-液压 & 由压力液体驱动液压缸或马达，可在低速下输出很大的力或转矩。 & 适合重载。需油源与阀组，并考虑泄漏、维护和系统体积。 \\
-气动 & 压缩空气驱动，结构可较简单，气体压缩性使系统具有柔顺性。 & 适合开合与简单往复，如夹爪。负载变化时，精确轨迹控制较难。 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\textbf{机器人关节的典型要求}包括高功率重量比、低惯量、启停与换向能力、宽速域和低速平稳性。定位准确度看实际位置偏离目标的程度，重复定位精度看相同命令下位置的离散程度。
-
-\FloatBarrier
-\section{永磁直流电机的机电模型}
-
-\subsection{洛伦兹力与换向}
-
-均匀磁场中，一段方向沿电流的导线 $\boldsymbol{\ell}$ 受到 $\boldsymbol{F}=i_a\boldsymbol{\ell}\times\boldsymbol{B}$。矩形线圈两侧的电流方向相反，磁场力也相反，形成力偶。用 $d$ 表示每侧距转轴的距离，按图\ref{fig:actuator-commutation}的角度约定，单匝有效力臂为 $d\cos\theta$，转矩大小随角度按 $2d|F\cos\theta|$ 变化。为了连续转动，有刷直流电机利用电刷与换向器在转子转过相应位置时改变线圈电流方向，使转矩保持同向。多绕组错相布置可减小转矩脉动。
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.79\linewidth]{01-dc-motor-commutation.png}
-\caption{线圈两侧的磁场力及其力臂。取自《Actuators》PDF 第7页的示意图。}
-\label{fig:actuator-commutation}
-\end{figure}
-
-\subsection{电路、转矩与机械运动}
-\label{sec:actuator-equations}
-
-设电枢电压 $u$、电流 $i_a$、电阻 $R$、电感 $L$，电机角速度 $\omega_m$，电磁转矩 $\tau_e$。取电压、电流和转矩的正方向一致，并把折算到电机轴的外部负载转矩 $\tau_L$ 定为正转时的阻转矩。线性模型为
-\begin{align*}
- u &= Ri_a+L\frac{\mathrm di_a}{\mathrm dt}+e_b,
- & e_b&=K_e\omega_m,\\
- \tau_e&=K_t i_a,
- &J\frac{\mathrm d\omega_m}{\mathrm dt}+B\omega_m&=\tau_e-\tau_L .
-\end{align*}
-这里 $J$ 是按所选轴折算的惯量，$B$ 为黏性阻尼系数。若 $J$ 已含负载惯量，$\tau_L$ 只计其余阻转矩。反电动势由转子旋转产生，在正向电动工况中压低同电压下的电流。乘以电流可写成
+\startwith{电机有没有用上力，先看轴有没有转}{这组沿用第5章第10页的电压平衡。还不认识电流、转矩或反电动势时，可点 \hyperref[ans:A2]{A2} 对照电路图。}
+\lookat{4.35}{2-motor}{端电压、工作点是什么？}{端电压是接在电机两个端子之间的电压。挂上一定负载，等转速稳定下来，实际转速和输出转矩这一对数叫作工作点。机械臂换了负载，工作点也会变。\creditline{第2章讲义第10页。}}
+\wordtable{
+$K_t,K_e$ & 分别对应 A2 的 $k_a,k_b$。乘上电流得到转矩，乘上角速度得到反电动势。题中数字正好都是 0.10，代入前仍要认清单位。\\
+功率 $P$ & 每秒转换的能量，单位瓦特 W。电源输入功率为 $Ui$，机械输出功率为转矩 $\tau$ 乘角速度 $\omega$。\\
+铜损 $P_{\rm Cu}$ & 绕组有电阻，通电会发热。电阻两端电压 $Ri$ 乘电流就是 $Ri^2$，这部分输入没有变成机械功率。\\
+空载和堵转 & 空载时无需克服负载转矩，理想转速最高。堵转时轴被按住，转速为零，此时仍可以有很大电流。两者轴功率都为零。\\}
+\idea{怎么找最大功率点？}若横轴用转矩，纵轴用转速，恒压理想模型的图是一条向下的直线。一个工作点和两根坐标轴围成的矩形，面积恰好是转矩乘转速。靠近两端时总有一条边太短。沿这条直线取中点，矩形面积最大。
+\tryone{为什么在这里可以把电感项去掉？}{题目说稳态，所以电流不随时间变化，$\dot i_a=0$。即使电感本身不为零，电感两端电压也为零。}
+\clearpage
+\noindent{\large\bfseries\color{myexampleti} 工作点演算\quad 24 伏电机带动 0.30 牛米负载}\par
+\noindent $R=2\,\Omega$，$K_t=0.10\,\mathrm{N\,m/A}$，$K_e=0.10\,\mathrm{V\,s/rad}$，忽略机械损耗。
+\picwide{2.55}{1-power}{驱动器讲义第13页。左端用电压乘电流算输入，右端用转矩乘角速度算机械输出。}
+\sol 先按转矩算电流，再按电压平衡求转速。
 \[
-ui_a=Ri_a^2+\frac{\mathrm d}{\mathrm dt}\left(\frac12 Li_a^2\right)+e_bi_a.
+i_a=\frac{0.30}{0.10}=3.0\,\mathrm A,\qquad
+\omega=\frac{24-2\times3}{0.10}=180\,\mathrm{rad/s}.
 \]
-理想机电转换满足 $e_bi_a=\tau_e\omega_m$，故在 $K_t$ 用 $\mathrm{N\,m/A}$、$K_e$ 用 $\mathrm{V\,s/rad}$ 时，两者数值相等。若手册给出 $\mathrm{rpm/V}$ 的速度常数 $K_v$，转为上述单位应取 $K_e=60/(2\pi K_v)$。零初值下令 $\tau_L=0$，消去电流，可得电压到角速度的模型
+机械输出为 $0.30\times180=54\,\mathrm W$；电输入 $24\times3=72\,\mathrm W$，铜损 $3^2\times2=18\,\mathrm W$。两项相加等于输入功率。
+
+\qs{怎样找最大功率点？}{沿用上题的理想模型，给出矩速曲线两截距及最大轴功率点。堵转时为什么还会发热？}
+\idea{抓两个端点}先令 $\tau=0$，由 $\omega=U/K_e=24/0.10=240$ 得空载转速。再令 $\omega=0$，解出电流 $24/2=12$，所以堵转转矩为 $0.10(12)=1.2$。
+\sol 代入 $\tau=K_t i_a$，由稳态式 $U=Ri_a+K_e\omega$ 得
 \[
-\frac{\Omega_m(s)}{U(s)}=\frac{K_t}{(Ls+R)(Js+B)+K_tK_e}.
+ \omega=\frac{U}{K_e}-\frac{R}{K_eK_t}\tau
+ =\omega_0\left(1-\frac{\tau}{\tau_s}\right),\qquad
+ P_{\rm out}=\omega_0\tau\left(1-\frac{\tau}{\tau_s}\right).
 \]
-固定转子时，电流的一阶时间常数为 $L/R$。忽略电枢电感时，角速度的一阶时间常数为 $J/(B+K_tK_e/R)$，角位置模型再乘 $1/s$。
+代入得 $\omega_0=240\,\mathrm{rad/s}$、$\tau_s=1.2\,\mathrm{N\,m}$。抛物线在 $\tau_s/2=0.6\,\mathrm{N\,m}$ 时取最大值，转速 $\omega_0/2=120\,\mathrm{rad/s}$，轴功率 $72\,\mathrm W$。堵转时机械功率为零，电流为 $U/R=12\,\mathrm A$，铜损为 $288\,\mathrm W$。峰值转矩受限流和持续时间限制，连续转矩受温升限制。
 
-\nt{\textbf{建模条件}　稳态电流允许略去 $L\,\mathrm di_a/\mathrm dt$，瞬态电流响应要保留电感。手册中绕组温度变化会改变 $R$，精细选型需使用相应温度下的工作参数。}
-
-\FloatBarrier
-\section{矩速曲线与参数表}
-
-在恒定端电压 $U$ 下，取稳态并忽略机械损耗，$\tau=\tau_e$，从 $U=R\tau/K_t+K_e\omega$ 得
-\[
-\boxed{\omega=\frac{U}{K_e}-\frac{R}{K_e K_t}\tau},\qquad
-\omega_0=\frac{U}{K_e},\qquad \tau_s=K_t\frac{U}{R}.
-\]
-$\omega_0$ 是理想空载转速，$\tau_s$ 是理想堵转转矩。在实际电机中，空载仍需小电流克服摩擦等损耗，实际空载转速略低于上述理想值。在这个模型和端电压下，轴机械功率为
-\[
-P_{\mathrm{out}}=\tau\omega=\omega_0\tau\left(1-\frac{\tau}{\tau_s}\right),\qquad
-P_{\max}=\frac{\tau_s\omega_0}{4}
-\quad\text{当 }\tau=\frac{\tau_s}{2},\ \omega=\frac{\omega_0}{2}.
-\]
-堵转和理想空载的轴输出功率都为零。堵转仍可能伴随很大的电流和温升；在此理想模型中，最大机械功率点的效率为 $1/2$，等于该点反电动势与端电压的比值。
-
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
@@ -103,57 +55,48 @@ P_{\max}=\frac{\tau_s\omega_0}{4}
 \label{fig:actuator-torque-speed}
 \end{figure}
 
-\textbf{读电机参数表时先认运行条件。}额定功率对应指定工况。连续转矩受温升限制，峰值转矩还受驱动限流和持续时间限制。最大机械功率点、最大效率点与额定点各有定义。电机常数 $K_m=K_t/\sqrt R$，同转矩下可用 $P_{\mathrm{Cu}}=\tau_e^2/K_m^2$ 比较铜损。
-
-\ex{由端电压求工作点}{设 $U=24\,\mathrm V$、$R=2\,\Omega$、$K_t=0.10\,\mathrm{N\,m/A}$、$K_e=0.10\,\mathrm{V\,s/rad}$。忽略机械损耗，稳态负载转矩为 $0.30\,\mathrm{N\,m}$。求电流、转速、轴功率，并检验功率平衡。}
-
-\textbf{解}　先按转矩算电流，再按电压平衡求转速。
-\[
-i_a=\frac{0.30}{0.10}=3.0\,\mathrm A,\qquad
-\omega=\frac{24-2\times3}{0.10}=180\,\mathrm{rad/s}.
-\]
-机械输出为 $0.30\times180=54\,\mathrm W$；电输入 $24\times3=72\,\mathrm W$，铜损 $3^2\times2=18\,\mathrm W$。两项相加等于输入功率。由曲线截距公式得 $\tau_s=1.2\,\mathrm{N\,m}$、$\omega_0=240\,\mathrm{rad/s}$，理想最大轴功率为 $72\,\mathrm W$。
-
-\FloatBarrier
-\section{传动与关节负载折算}
+\checkstep{把两个极端放在一起看。堵转时转矩大，但角速度为 0。空载极限转得快，理想输出转矩却为 0。两端的乘积都为 0，所以最大输出功率落在中间。}
+\clearpage
+\section{减速器与电机反馈}
 \label{sec:actuator-transmission}
-
-\textbf{减速比与传动效率}　取减速比 $N=\omega_m/\omega_j>1$，电机向负载供能时，若传动效率为 $\eta$，有
+\qs{减速比翻倍会怎样？}{保持关节转速和负载惯量不变，减速比从 20 变为 40。电机转速与电机侧折算的负载惯量各变为原来的多少？}
+\lookat{4.15}{1-gearing}{先认两个互为倒数的比}{设关节每秒要转一圈。减速比 20 要求电机转 20 圈，改成 40 就要转 40 圈。第5章第11页用的是另一方向的比 $n=1/N$。\creditline{驱动器课件第20页。}}
+\sol 关节转速相同，电机转速加倍。用 A1 的 $n^2J_L$，第一次负载贡献 $J_L/400$，第二次为 $J_L/1600$。后者除以前者得到 $400/1600=1/4$。转子自己的惯量保持不变。
+\trap{这里问的是负载折算过来的那一项。若问总量，记得先分别加上 $J_m$ 再比较。}
+\qs{怎样写出电机模型？}{求电枢电压到电机转速的传递函数，指出反电势的作用。}
+\label{sec:actuator-equations}
+\picwide{2.05}{5-servomotor}{第5章讲义第9页。把转速反馈形成的反电势找出来，就能看懂下式的 $K_tK_e$ 从哪里来。}
+\sol 取电机侧阻转矩为 $\tau_L$，$J$ 为已折算的惯量。电压和力矩方程为
 \[
-\boxed{\omega_j=\omega_m/N,\qquad \tau_j=\eta N\tau_m},\qquad
-P_j=\eta P_m .
+ u=Ri_a+L\dot i_a+K_e\omega_m,\qquad J\dot\omega_m+B\omega_m=K_t i_a-\tau_L .
 \]
-下标 $m,j$ 分别为传动输入电机侧和输出关节侧。机构反转时须另计旋向。
-
-由齿轮、同步带或其他机构实现减速增扭；丝杠可将旋转变为平移。若丝杠导程 $p$ 指一转的轴向位移，则前向驱动时 $v=p\omega/(2\pi)$；以效率 $\eta$ 和功率平衡计算推力 $F=2\pi\eta\tau/p$。传动还能把电机布置在靠近基座处，以减轻运动部件，但要考虑间隙、摩擦和柔性。
-
-\textbf{惯量折算由动能决定。}忽略传动件自身惯量，负载惯量 $J_j$ 的动能为
+固定端电压时转速越高，反电势越大，电流越小。取零初值、$\tau_L=0$，按 \hyperref[ans:A2]{A2} 消去电流得
 \[
-\frac12 J_j\omega_j^2=\frac12 \frac{J_j}{N^2}\omega_m^2.
+ \frac{\Omega_m(s)}{U(s)}=\frac{K_t}{(Ls+R)(Js+B)+K_tK_e}.
 \]
-因此 $J_j$ 折算至电机轴为 $J_j/N^2$；反过来，电机转子惯量 $J_m$ 折算至关节为 $N^2J_m$。前向传动的效率用于按功率折算转矩，动能等效本身由速度比决定。较高减速比可减小电机轴所见负载惯量，同时增大关节所见转子惯量，并提高相同关节速度所要求的电机转速。
+固定转子时电流时间常数为 $L/R$。略去电感时转速时间常数为 $J/(B+K_tK_e/R)$。求关节角位移还要乘 $1/(Ns)$。
 
-电机选型时，可据力臂和加速度求关节转矩，再按传动关系映射到电机。比较具体工作点的可用转矩和转速；有重复工作周期且铜损占主导时，用 $\tau_{\mathrm{rms}}=\sqrt{\sum_k\tau_k^2\Delta t_k/\sum_k\Delta t_k}$ 初估发热，另行校核峰值、散热和实际矩速包络。
+\clearpage
+\section{驱动方式与换向}
+\qs{驱动系统里，谁提供能量，谁让机械臂动起来？}{用电动关节举例，指出动力源、功率放大器、执行元件和传动装置。}
+\idea{拿关节转动的一次动作来看}电源给能量，驱动器根据指令调电流，电机把电能变成转动，减速器把转动传给负载。与 A2 对照，电流产生电磁转矩，机械部分再决定角速度怎样变化。
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{01-actuation-system.png}
+\caption{动力源、功率放大器、执行元件和传动装置。取自《Actuators》PDF 第24页。}
+\label{fig:actuation-system}
+\end{figure}
+\noindent 位置环用 $q_d-q$ 调节关节位置，转矩环用 $\tau_d-\tau$ 调节输出。电机的电流环利用 $\tau_e=K_t i_a$ 跟踪转矩指令。相同命令多次执行的离散程度反映重复定位精度，实际位置与目标的偏差反映定位准确度。
 
-\ex{减速器与电机轴的需求}{关节负载惯量 $J_j=0.18\,\mathrm{kg\,m^2}$，运动时有恒定阻转矩 $5.0\,\mathrm{N\,m}$。关节从静止以恒加速度在 $0.20\,\mathrm s$ 内达到 $1.20\,\mathrm{rad/s}$。传动比 $N=12$、前向效率 $\eta=0.90$，电机转子惯量 $J_m=0.002\,\mathrm{kg\,m^2}$。忽略其他惯量和损耗，求加速阶段所需的电磁转矩和阶段末转速。}
+\qs{直流电机为什么需要换向？}{若不换向，绕组转过力臂变号的位置后会怎样？}
+\noindent 想象两只手在方向盘两边一推一拉，合力为零，却仍能把方向盘转动。这一对力叫力偶。电机让线圈两侧分别受这样的力。
+\sol 导线受力 $\boldsymbol F=i_a\boldsymbol\ell\times\boldsymbol B$。线圈两侧的力构成力偶，有效力臂按图为 $d\cos\theta$。力臂变号而电流方向不变时，力矩也变号。有刷电机用电刷与换向器适时改变线圈电流方向，保持转矩同向，多绕组错开可减小脉动。
 
-\textbf{解}　关节角加速度为 $6.0\,\mathrm{rad/s^2}$，所需输出转矩为 $5.0+0.18\times6.0=6.08\,\mathrm{N\,m}$。电机轴传入减速器的转矩为 $6.08/(0.90\times12)=0.563\,\mathrm{N\,m}$，电机转子另需 $J_mN\alpha_j=0.144\,\mathrm{N\,m}$，故
-\[
-\tau_e\approx0.707\,\mathrm{N\,m},\qquad \omega_m=12\times1.20=14.4\,\mathrm{rad/s}.
-\]
-恒速后，因角加速度为零，电磁转矩降为 $5.0/(0.90\times12)\approx0.463\,\mathrm{N\,m}$。选型时需校核 $14.4\,\mathrm{rad/s}$ 附近约 $0.707\,\mathrm{N\,m}$ 的短时能力及约 $0.463\,\mathrm{N\,m}$ 的恒速负载条件。
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\linewidth]{01-dc-motor-commutation.png}
+\caption{线圈两侧的磁场力及其力臂。取自《Actuators》PDF 第7页的示意图。}
+\label{fig:actuator-commutation}
+\end{figure}
 
-\section{驱动器如何进入控制回路}
-
-机器人控制从任务规划、轨迹规划到关节伺服逐层展开。直接控制层用模型和反馈生成驱动命令。位置闭环根据 $q_d-q$ 跟踪目标，转矩闭环根据 $\tau_d-\tau$ 调节关节输出，外层还可根据位置、速度或接触力给定目标转矩。相关控制律见第5章。
-
-\begin{focusbox}{考前自测}
-\begin{enumerate}[nosep]
-\item 给定理想电机参数 $U,R,K_t,K_e$，如何标出空载点、堵转点、最大机械功率点？堵转电流是多少？
-\item 减速比翻倍、关节转速保持不变时，两端所见惯量和电机转速如何变化？
-\item 重载低速、精密连续轨迹、简单开合各可考虑哪类驱动？
-\end{enumerate}
-\textbf{核对}　$\omega_0=U/K_e$，$\tau_s=K_tU/R$，最大功率点为两个截距的一半，$i_s=U/R$。减速比翻倍使电机转速翻倍，电机侧负载惯量变为 $1/4$，关节侧电机惯量变为四倍。三种任务可分别考虑液压伺服、电伺服和气缸，并结合具体负载和环境核实。
-\end{focusbox}
-
-{\small 本章依据《Actuators》PDF 第4至17、19至20、24至26、29、32、34至39、45至47页整理。惯量匹配和周期热校核用于理解关节选型，拓展资料见《人形机器人关节电机选型方法论》。}
+\checkstep{对照驱动器课件第7、13、24页。若问输出转矩从哪里来，答通电线圈在磁场中受力。若问怎样持续沿同一方向转，答在合适的转角切换电流方向。}

@@ -1,0 +1,120 @@
+\pdfstringdefDisableCommands{\def\quad{ }}
+% 题页和解析共用题干。链接页码按纸面页码输出，打印后也可查题。
+\newcommand{\pagejump}[2]{\hyperref[#1]{#2\enspace\pageref*{#1}}}
+\newcommand{\sheet}[3]{%
+  \clearpage\phantomsection\label{sheet:#1}%
+  \addcontentsline{toc}{section}{#1\quad #2}%
+  \noindent{\color{myexampleti}\sffamily\bfseries\Large #1\quad #2}%
+  \hfill{\small\hyperref[guide]{返回题目索引}}\par
+  \vspace{2pt}\hrule height .7pt\vspace{6pt}%
+  \noindent{\small #3}\par\bigskip
+}
+% 短题在同一页看图、读答案，只显示一个明确的页码。
+\newcommand{\paperq}[3]{\csgdef{short:#1}{1}\practice{#1}{#2}{#3}}
+\newcommand{\paperanswer}[1]{%
+  \par\phantomsection\label{ans:#1}%
+  \pdfbookmark[2]{#1\quad\csname taskname:#1\endcsname}{question-#1}%
+  \questioncopy{#1}{图解与答案}}
+\newcommand{\practice}[3]{%
+  \csgdef{taskname:#1}{#2}\csgdef{taskbody:#1}{#3}%
+  \par\noindent\begin{minipage}{\linewidth}%
+  \phantomsection\label{task:#1}%
+  \textcolor{myb!85!black}{\bfseries #1\quad #2}%
+  \hfill{\small\ifcsdef{short:#1}{\pagejump{ans:#1}{图解与答案，第}\,页}{%
+    \pagejump{ans:#1}{看图入门，第}\,页\enspace\textcolor{mygr!50}{/}\enspace\pagejump{calc:#1}{演算，第}\,页}}\par\smallskip
+  #3\par
+  \end{minipage}\par\medskip\vfill
+}
+\newcommand{\questioncopy}[2]{%
+  \par\Needspace{10\baselineskip}%
+  \begin{tcolorbox}[enhanced,sharp corners,boxrule=0pt,frame hidden,
+     colback=myexamplebg,borderline west={2pt}{0pt}{myexampleti},
+     left=7pt,right=7pt,top=5pt,bottom=5pt,before skip=6pt,after skip=5pt]
+    \textcolor{myexampleti}{\bfseries #1\quad \csuse{taskname:#1}}%
+    \hfill{\small #2\enspace\textcolor{mygr!50}{/}\enspace\pagejump{task:#1}{返回第}\,页题目}\par\smallskip
+    \csuse{taskbody:#1}
+  \end{tcolorbox}\ignorespaces
+}
+\newcommand{\checkstep}[1]{\par\noindent\textcolor{myexampleti}{\textbf{验算}}\quad #1\par}
+\newcommand{\trap}[1]{\par\noindent\keypoint{易错点}\quad #1\par}
+\newcommand{\handout}[1]{\par\noindent{\small\textcolor{mygr}{#1}}\par}
+\renewcommand{\qs}[2]{%
+  \begin{tcolorbox}[sharp corners,colback=myb!4,boxrule=0pt,
+    borderline west={2pt}{0pt}{myb},frame hidden,enhanced,
+    left=6pt,right=6pt,top=4pt,bottom=4pt]
+  \textcolor{myb!85!black}{\textbf{#1}}\quad #2\end{tcolorbox}}
+
+
+% 章题、图旁引导与手算步骤
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  {\parindent\z@\raggedright\normalfont
+    {\large\sffamily\bfseries\color{myexampleti}第\thechapter 章}\quad
+    {\LARGE\bfseries #1}\par\nobreak
+    \vskip 6pt{\color{myexamplefr}\hrule height 1.1pt}\vskip 6pt}}
+\makeatother
+\newcommand{\howto}[2]{\par\medskip\noindent
+  {\color{myb!83!black}\sffamily\bfseries 第\,#1\,步\quad #2}\quad\ignorespaces}
+\newcommand{\creditline}[1]{\par\smallskip{\footnotesize\color{mygr!84}\strut#1\par}}
+\newcommand{\lookat}[4]{%
+  \par\medskip\noindent\begin{minipage}[c]{.53\linewidth}
+  \centering\includegraphics[width=.995\linewidth,height=#1cm,keepaspectratio]{#2}%
+  \end{minipage}\hfill\begin{minipage}[c]{.435\linewidth}
+  \raggedright{\textcolor{myexampleti}{\bfseries #3}}\par\smallskip #4
+  \end{minipage}\par\medskip}
+\newcommand{\picwide}[3]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\centering
+  \includegraphics[width=.99\linewidth,height=#1cm,keepaspectratio]{#2}
+  \creditline{#3}\end{minipage}\par\smallskip}
+\newcommand{\pictwo}[4]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\centering
+  \includegraphics[height=#1cm,width=.485\linewidth,keepaspectratio]{#2}\hfill
+  \includegraphics[height=#1cm,width=.485\linewidth,keepaspectratio]{#3}%
+  \creditline{#4}\end{minipage}\par\smallskip}
+\newcommand{\picthree}[5]{%
+  \par\smallskip\noindent\begin{minipage}{\linewidth}\centering
+  \includegraphics[height=#1cm,width=.31\linewidth,keepaspectratio]{#2}\hfill
+  \includegraphics[height=#1cm,width=.31\linewidth,keepaspectratio]{#3}\hfill
+  \includegraphics[height=#1cm,width=.31\linewidth,keepaspectratio]{#4}%
+  \creditline{#5}\end{minipage}\par\smallskip}
+\newcommand{\beside}[3]{%
+  \par\medskip\noindent\begin{minipage}{.57\linewidth}\centering#1\end{minipage}\hfill
+  \begin{minipage}{.405\linewidth}\raggedright
+  \textcolor{myexampleti}{\bfseries #2}\par\smallskip#3\end{minipage}\par\medskip}
+\tikzset{guidearrow/.style={-{Latex[length=2.5mm]},line width=1.2pt},
+  guidefont/.style={font=\small,>=Latex},
+  guides/.style={dashed,mygr!55,thin}}
+
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\contentsname}{目录}
+\setlength{\abovecaptionskip}{5pt}
+
+% 每题先放讲义图和从生活经验出发的读题页，再重印题干，便于单独打印演算页。
+\newcommand{\worked}[1]{%
+  \par\phantomsection\label{ans:#1}%
+  \pdfbookmark[2]{#1\quad\csname taskname:#1\endcsname}{question-#1}%
+  \questioncopy{#1}{\pagejump{calc:#1}{直接看演算，第}\,页}%
+  \input{chapters/basics/#1}%
+  \par\clearpage\phantomsection\label{calc:#1}%
+  \questioncopy{#1}{\pagejump{ans:#1}{看图入门，第}\,页}%
+  \noindent\ignorespaces}
+\newcommand{\startwith}[2]{%
+  \par\medskip\noindent{\large\bfseries\sffamily\color{myb!78!black}#1}\par
+  \smallskip\noindent{\small\color{myexampleti!82!black}#2}\par\medskip}
+\newcommand{\idea}[1]{%
+  \par\medskip\noindent{\bfseries\sffamily\color{myb!84!black}#1}\quad\ignorespaces}
+\newcommand{\wordtable}[1]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+  \renewcommand{\arraystretch}{1.22}%
+  \begin{tabularx}{\linewidth}{@{}>{\color{myexampleti!80!black}}p{.213\linewidth}X@{}}
+  \toprule #1\bottomrule
+  \end{tabularx}\end{minipage}\par\medskip}
+\newcommand{\tryone}[2]{%
+  \par\medskip\begin{tcolorbox}[enhanced,boxrule=0pt,sharp corners,frame hidden,
+  colback=myb!4,borderline west={2pt}{0pt}{myb},left=7pt,right=7pt,top=4pt,bottom=4pt]
+  \textcolor{myb!80!black}{\bfseries 试着算一下}\quad #1\par
+  \textcolor{myexampleti!86!black}{\bfseries 对照答案}\quad #2\end{tcolorbox}}
+\newcommand{\readon}[2]{%
+  \clearpage\noindent{\large\bfseries\color{myexampleti} #1\quad #2}\hfill
+   {\small\pagejump{ans:#1}{回到第}\,页题干\quad\pagejump{calc:#1}{演算见第}\,页}\par\smallskip}

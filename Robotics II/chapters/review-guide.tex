@@ -1,28 +1,32 @@
-\chapter*{复习路线}
-\addcontentsline{toc}{chapter}{复习路线}
-
-优先独立完成控制作业，再按讲义中的计算例题和基本原理补齐驱动、传感、视觉与强化学习。现有材料未附正式考试大纲，下面的优先级依据作业考查内容、讲义中的推导和例题安排。各章自编例题用于检验同类方法。
-
+\clearpage
+\phantomsection\label{guide}
+\addcontentsline{toc}{chapter}{笔试索引与分组练习}
+\noindent{\huge\bfseries 笔试复习索引}\hfill{\large\textcolor{myexampleti}{图像\quad 视觉\quad 控制\quad 传感}}\par\medskip
+\noindent\textbf{先试一题，再按需要看图。}第一次做控制题，从 \hyperref[ans:A1]{A1 的齿轮图} 开始。每道长题有“看图入门”和“演算”两个入口，短题点“图解与答案”。可单独打印第~\pageref{sheet:A}--\pageref{sheet:F}~页做题。想知道每题对应老师哪页，见\pagejump{scope}{逐题对照，第}\,页和\pagejump{scope2}{第}\,页。\pagejump{quick}{填空、单选、简答自测共144题，目录在第}\,页。
+\picthree{2.3}{5-drives}{3-grab}{2-quad}{关节驱动、视觉抓取、转角测量。第5章第8页、第3章第93页和第2章第15张。}
 \begin{center}
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{@{}p{2.55cm}X@{}}
+\renewcommand{\arraystretch}{1.31}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
 \toprule
-复习单元 & 合上复习册后，应能独立完成的任务 \\
+分组 & 第一遍先做什么 & 题页 \\
 \midrule
-\hyperref[ch:robot-control]{控制}与\hyperref[hw:robot-control]{课后作业} & 写出单关节动力学和误差方程，依据极点或稳态误差整定控制器。比较独立关节控制、逆动力学及两类视觉伺服，能解释仿真响应的差异。 \\
-\hyperref[chap:rii-image-formation]{成像与视觉测量} & 根据视场、精度和工作距离反推像素数与光学参数，沿世界、相机、图像和像素四个坐标系完成投影，解释内参、外参与畸变的作用。 \\
-\hyperref[chap:rii-image-processing]{图像处理} & 手算一小块图像的灰度变换、卷积或形态学，能根据噪声和待检特征选择滤波、分割与分类方法。 \\
-\hyperref[chap:actuators]{驱动}与\hyperref[chap:robot-sensing]{传感} & 写出直流电机方程，由负载和减速比判断速度、力矩及惯量，按编码器类型、细分与计数方式计算位置或速度。解释内部反馈和外部感知各自测量什么。 \\
-\hyperref[chap:reinforcement-learning]{强化学习} & 能把机器人控制任务写成状态、动作、奖励及转移，算折扣回报和 PPO 裁剪项，区分参考动作跟踪、动作先验与模型预测。 \\
+A　单关节控制 & \hyperref[task:A1]{A1} 认齿数与传动比，\hyperref[task:A2]{A2} 从四个方程推出传递函数，\hyperref[task:A3]{A3} 看接上反馈后分母怎样变。 & \pageref{sheet:A}\\
+B　接触控制 & \hyperref[task:B1]{B1} 求刚度和阻尼，\hyperref[task:B2]{B2}、\hyperref[task:B3]{B3} 分清力和位置谁是输出，\hyperref[task:B5]{B5} 分控力方向，\hyperref[task:B6]{B6} 比较控制方式。 & \pageref{sheet:B}\\
+C　机器视觉 & \hyperref[task:C1]{C1} 填系统组成，\hyperref[task:C2]{C2}、\hyperref[task:C3]{C3} 选光源和快门，\hyperref[task:C4]{C4} 算分辨率，\hyperref[task:C5]{C5} 口述视觉反馈。& \pageref{sheet:C}\\
+D　相机标定 & \hyperref[task:D1]{D1} 把空间点投到图上，\hyperref[task:D3]{D3} 辨畸变，\hyperref[task:D4]{D4} 列标定方程，\hyperref[task:D5]{D5} 看棋盘，\hyperref[task:D6]{D6} 选方法。& \pageref{sheet:D}\\
+E　图像处理 & \hyperref[task:E1]{E1}、\hyperref[task:E2]{E2} 算灰度和直方图，\hyperref[task:E3]{E3} 做插值，\hyperref[task:E4]{E4}、\hyperref[task:E5]{E5} 算窗口，\hyperref[task:E6]{E6} 画开闭运算。& \pageref{sheet:E}\\
+F　机器人传感 & \hyperref[task:F1]{F1} 分内外，\hyperref[task:F2]{F2}、\hyperref[task:F3]{F3} 读码盘和波形，\hyperref[task:F4]{F4} 分力和力矩，\hyperref[task:F5]{F5} 算距离。 & \pageref{sheet:F}\\
 \bottomrule
 \end{tabularx}
 \end{center}
-
-\begin{focusbox}{对照材料}
-驱动器是单独讲义，本册编入第1章。第2--5章、第7章沿用讲义中的章节编号。现有材料中未见第6章讲义。控制作业随第5章编排，保留作业及所附教材习题的原编号。
-
-符号按各讲义的约定在首次出现时定义。例如第1章用 $N=\omega_m/\omega_j$ 表示减速比，第5章用 $n=\omega_j/\omega_m=1/N$ 表示传动比。做题时先标清输入、输出、正方向和所用坐标系。
-
-编码器专题用于补充码盘和反馈原理，人形关节电机选型专题用于理解工程约束。世界模型专题用于联系预测与闭环，对应第7章末。全本教材用于核对基础模型和作业题。厂商器件、视频演示、项目版本、训练跑分及硬件配置留作查阅。
+\begin{focusbox}{视觉伺服复习到哪一步？}
+课件第2章第33张讲视觉系统，第3章第95页讲抓取定位。第5章第15页的伺服误差来自关节角度。这些页未展开视觉伺服。控制作业第5题明确问两种方法，教材第15.5节从印刷页392（PDF第399页）开始。先看\hyperref[ans:C5]{C5}，再做\hyperref[quiz:V12]{视12}和\hyperref[quiz:V13]{视13}。
 \end{focusbox}
+\noindent{\large\bfseries\color{myexampleti} 看不懂符号时，先试这三个小算例}\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}p{2.7cm}X@{}}
+\textbf{点号与速度} & 若 $x(t)=3t^2$，位置上加一点表示速度 $\dot x=6t$，两点表示加速度 $\ddot x=6$。在 \hyperref[ans:A2]{A2} 写传递函数时，零初值下每求一次导数就在变换后乘一次 $s$。\\[4pt]
+\textbf{下标与差值} & $x_d$ 是希望到达的位置。若实际 $x=12$、目标 $x_d=10$，则 \hyperref[ans:B1]{B1} 的偏移 $x-x_d=+2$。若定义跟踪误差 $e=x_d-x$，同一状态就写成 $-2$。先看题干的减法顺序。\\[4pt]
+\textbf{矩阵乘法} & 用左边的一行乘右边的一列，位置相同的数先乘后加。如 $[2\quad 3]\left[\begin{smallmatrix}4\\-1\end{smallmatrix}\right]=2(4)+3(-1)=5$。上标 $\mathsf T$ 表示行列互换，实际例子见 \hyperref[ans:B4]{B4} 和 \hyperref[ans:D1]{D1}。\\
+\end{tabularx}\par\smallskip
+
+\noindent{\small 以上是根据老师两次提示和现有课件安排的复习顺序，题目为课件例题改编或自编练习。章号沿用讲义，页码按 PDF 文件页序、幻灯片顺序或教材印刷页码标注。\hyperref[chap:actuators]{驱动器}和\hyperref[chap:reinforcement-learning]{强化学习}留作课件补充。}

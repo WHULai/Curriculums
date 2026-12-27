@@ -1,0 +1,88 @@
+\solhead{四\quad 计算题}{25}{25\quad 从齿轮到关节角}{第1步，共3页}
+\src{第5章第10--14页。第（1）问2分，第（2）问4分，第（3）、（4）问各3分，共12分。}
+\myquote{\getq{25}\motordata}
+\widepic{4.15}{5-gear}{第5章第11页。电机在左，负载在右。课件用 $m$ 代表电机，$L$ 代表负载。}
+\step{（1）先不看公式，数走过的齿}{电机小齿轮转完一圈，啮合处经过了12个齿。大齿轮也只走过12个齿，而它一圈有60个齿。所以小轮转一圈时，大轮只转一圈的五分之一。}
+\[
+ n=\frac{z_m}{z_L}=\frac{12}{60}=\boxed{\frac15},\qquad
+ \theta_L=n\theta_m,\qquad \omega_L=n\omega_m .
+\]
+\noindent $z$ 是齿数，$\theta$ 是转过的角度，$\omega$ 是每秒转过多少角度。题目已经约定两轴正向，计算中不另加外啮合反向的负号。
+\step{从角速度换到角度}{若以每秒2弧度的速度转3秒，角度就增加6弧度。速度不恒定时，仍可分成很多很短的时间段，把每段增加的角度累加起来，这就是积分。}
+\[
+ \omega_m=\dot\theta_m \quad\xrightarrow{\text{零初值}}\quad
+ \Omega_m(s)=s\Theta_m(s),\qquad
+ \boxed{\Theta_L(s)=\frac{n}{s}\Omega_m(s)=\frac{1}{5s}\Omega_m(s)} .
+\]
+\shadebox{\strong{先认清两个动作}\quad 乘 $n$ 表示从电机这一端换到关节那一端。除以 $s$ 表示从角速度累加成角度。前者解决“哪根轴”，后者解决“哪种量”。}
+\award{传动比大小1分，关节角与电机角速度的关系1分。题中 $J,b$ 已经折算，不要再乘 $n^2$。}
+
+\solhead{四\quad 计算题}{25b}{25\quad 怎样消去电流}{第2步，共3页}
+\src{第5章第10、11、13页。第（2）问先求电机角速度与电压之比。}
+\widepic{4.2}{5-electric}{第5章第10页。原图包含电枢电感。本题忽略电感，电阻和反电势仍然保留。}
+\figline{\smalltext\renewcommand{\arraystretch}{1.19}\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+记号 & 含义 & 在式子里起什么作用\\\midrule
+$R_a=2$ & 电枢电阻 & 电流 $i_a$ 通过电阻，产生电压降 $R_ai_a$。\\
+$k_b=0.2$ & 反电势常数 & 电机一转就产生反电势 $k_b\omega_m$。\\
+$k_a=0.5$ & 力矩常数 & 电流产生电磁力矩 $k_ai_a$，推动轴转动。\\
+$J=0.05$ & 等效惯量 & 角速度要改变，就需要加速力矩 $J\dot\omega_m$。\\
+$b=0.05$ & 黏性摩擦系数 & 转动还要克服与速度成正比的阻力矩 $b\omega_m$。\\\bottomrule
+\end{tabularx}}
+\step{第一行，把微分改写成代数乘法}{大写字母表示拉普拉斯变换后的量。为看清结构，暂省略每个量后面的 $(s)$。零初值下，$\dot\omega_m$ 变成 $s\Omega_m$。}
+\[
+ U_a=R_a I_a+k_b\Omega_m,\qquad (Js+b)\Omega_m=k_a I_a.
+\]
+\step{第二行，把电流单独留在左边}{从电压式两边减去反电势，再除以电阻，得 $I_a=(U_a-k_b\Omega_m)/R_a$。把这一整串放入力矩式的 $I_a$ 处。}
+\[
+ (Js+b)\Omega_m=k_a\frac{U_a-k_b\Omega_m}{R_a}.
+\]
+\step{第三行，收集所有带 $\Omega_m$ 的项}{先乘 $R_a$ 消去分母。右边的 $-k_ak_b\Omega_m$ 移到左边，符号变为正。}
+\[
+ \begin{aligned}
+ R_a(Js+b)\Omega_m&=k_aU_a-k_ak_b\Omega_m,\\
+ (R_aJs+R_ab+k_ak_b)\Omega_m&=k_aU_a.
+ \end{aligned}
+\]
+\step{第四行，输出除以输入}{代数值时，$R_aJ=0.10$，$R_ab=0.10$，$k_ak_b=0.10$。}
+\[
+ \boxed{\frac{\Omega_m}{U_a}
+ =\frac{k_a}{R_aJs+R_ab+k_ak_b}
+ =\frac{0.5}{0.10s+0.20}
+ =\frac{5}{s+2}} .
+\]
+\award{两式变换、解出并代入电流、整理出符号表达式、正确化简数值各1分。}
+
+\solhead{四\quad 计算题}{25c}{25\quad 开环对象和位置闭环}{第3步，共3页}
+\src{第5章第14--16页。题给 $u_a=(k_p/n)(r-\theta_L)$，其中 $k_p=0.8$。}
+\step{（3）接上减速器和积分环节}{上一页算到的是电机转速，这里要求关节角度。从左到右把转换因子连乘，中间量 $\Omega_m$ 会约掉。}
+\figline{\begin{tikzpicture}[>=Latex,font=\small,box/.style={draw=sea,fill=light,minimum width=2.15cm,minimum height=1.16cm}]
+\node at(0,0)(vin){$U_a$};
+\node[box]at(2.35,0)(a){$\dfrac{5}{s+2}$};
+\node[box]at(6.25,0)(b){$n=1/5$};
+\node[box]at(10,0)(c){$1/s$};
+\node at(12.6,0)(end){$\Theta_L$};
+\draw[->](vin)--(a);\draw[->](a)--node[above]{$\Omega_m$}(b);\draw[->](b)--node[above]{$\Omega_L$}(c);\draw[->](c)--(end);
+\node[below,graytxt]at(a.south){电机};\node[below,graytxt]at(b.south){减速器};\node[below,graytxt]at(c.south){积累角度};
+\end{tikzpicture}}
+\[
+ G(s)=\frac{\Theta_L}{U_a}=\frac{n}{s}\,\frac{\Omega_m}{U_a}
+ =\frac{1}{5s}\frac{5}{s+2}
+ =\boxed{\frac{1}{s(s+2)}} .
+\]
+\noindent 分母外多出的 $s$ 来自速度到角度的积分。若电压维持不变而关节仍以非零恒速转动，角度会持续增加，所以角度对象比速度对象多一个积分环节。
+\step{（4）接入反馈}{控制器增益为 $k_p/n=0.8/(1/5)=4$。图中 $R$ 是目标角的变换，$R_a$ 才是电枢电阻。沿回路下方返回的量是实际关节角。}
+\widepic{3.42}{5-anglefb}{第5章第15页。把控制器右侧从电压到关节角的部分看成上面刚求出的 $G(s)$。}
+\noindent 根据实际角比目标角少多少决定电压。先写电压，再把它放进 $\Theta_L=G U_a$。
+\[
+ \begin{aligned}
+ U_a&=4(R-\Theta_L),\\
+ \Theta_L&=4G(R-\Theta_L)=4GR-4G\Theta_L,\\
+ (1+4G)\Theta_L&=4GR.
+ \end{aligned}
+\]
+\[
+ \boxed{\frac{\Theta_L}{R}=\frac{4G}{1+4G}
+ =\frac{4}{s(s+2)+4}=\frac{4}{s^2+2s+4}} .
+\]
+\shadebox{\strong{自检}\quad 稳定闭环在 $s=0$ 时的增益为 $4/4=1$。本题无外部扰动，固定目标角最终能被跟上。若分母出现 $-4$，先回头看负反馈移项时的符号。}
+\award{第（3）问的传动、积分解释、最终式各1分。第（4）问的增益、闭环方程、化简各1分。}

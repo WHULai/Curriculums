@@ -1,0 +1,34 @@
+% 每页三题。前半页独立于解析，遮住分隔线下方就能自测。
+\newcommand{\bankgap}{\nobreak\hspace{.08em}\underline{\hspace{2.1em}}\hspace{.08em}}
+\newcommand{\bankstart}[5]{%
+ \clearpage\fontsize{11.5pt}{13.8pt}\selectfont\phantomsection\label{quiz:#1}%
+ \pdfbookmark[2]{#2　#3}{bank-#1}%
+ \noindent{\Large\bfseries\color{myexampleti}#2\quad #3}\hfill{\small\hyperref[quick]{自测目录}\quad\hyperref[ans:#5]{关联题 #5，第\pageref*{ans:#5}页}}\par
+ \smallskip\noindent{\small\color{mygr!90}#4}\par
+ \smallskip{\color{myexampleti}\hrule height .9pt}\smallskip}
+\newcommand{\bankask}[2]{%
+  \par\smallskip\noindent\hangindent=3em\textcolor{myb!82!black}{\bfseries #1}\quad #2\par}
+\newcommand{\bankoptions}[4]{%
+  \par\smallskip\noindent\hspace*{3em}\begin{minipage}{\dimexpr\linewidth-3em\relax}
+  \renewcommand{\arraystretch}{1.1}\begin{tabularx}{\linewidth}{@{}X X@{}}
+  \textbf{A}\enspace #1 & \textbf{B}\enspace #2\\
+  \textbf{C}\enspace #3 & \textbf{D}\enspace #4
+  \end{tabularx}\end{minipage}\par}
+\newcommand{\bankline}{\par\medskip\noindent
+ \textcolor{mygr!55}{\rule[.35ex]{.382\linewidth}{.5pt}}\hfill{\small\color{mygr}以下为图解与答案}\hfill\textcolor{mygr!55}{\rule[.35ex]{.382\linewidth}{.5pt}}\par}
+\newcommand{\bankkey}[2]{\par\smallskip\noindent{\bfseries\color{myexampleti!86!black}填空\quad #1}\par
+ \smallskip\noindent #2\par}
+\newcommand{\bankcorrect}[1]{\par\medskip\noindent{\color{myexampleti!86!black}\bfseries 单选\quad 选 #1}\par\smallskip}
+\newcommand{\bankright}[2]{\noindent\hangindent=3.5em\makebox[3.5em][l]{\textbf{\color{myexampleti!85!black}#1\enspace 对}}#2\par\smallskip}
+\newcommand{\bankwrong}[2]{\noindent\hangindent=3.5em\makebox[3.5em][l]{\textbf{\color{whusakura!62!black}#1\enspace 错}}#2\par\smallskip}
+\newcommand{\bankmodel}[2]{%
+ \par\medskip\begin{tcolorbox}[enhanced,sharp corners,colback=myb!4,boxrule=0pt,frame hidden,
+ borderline west={2pt}{0pt}{myb},left=7pt,right=7pt,top=6pt,bottom=6pt]
+ \textcolor{myb!82!black}{\bfseries 简答示范}\quad #1\par\smallskip
+ \textcolor{myexampleti!84!black}{\bfseries 再想一步}\quad #2\end{tcolorbox}}
+
+\newcommand{\bankpair}[4]{%
+ \par\medskip\noindent\begin{minipage}{\linewidth}\centering
+ \raisebox{-.5\height}{\includegraphics[height=#1cm,width=.483\linewidth,keepaspectratio]{#2}}\hfill
+ \raisebox{-.5\height}{\includegraphics[height=#1cm,width=.483\linewidth,keepaspectratio]{#3}}
+ \par\smallskip{\small\color{mygr!90}#4\par}\end{minipage}\par\medskip}

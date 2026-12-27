@@ -1,0 +1,91 @@
+\clearpage
+\phantomsection\label{quick}
+\addcontentsline{toc}{chapter}{四类笔试自测：填空、单选、简答}
+\noindent{\huge\bfseries 四类笔试自测}\hfill{\small \hyperref[guide]{返回复习索引}\quad\hyperref[scope]{查卷首35题出处}}\par\medskip
+\noindent {\bfseries 48 个主题，共 144 题。}每页先做填空、单选、简答各一题。遮住分隔线下方，写下选择理由，再看原图和四项解析。点题名跳转，右侧数字为本册页脚。题目按课件改编，题量不代表考试分值。\par
+\medskip
+\newcommand{\bankentry}[3]{\par\noindent\hyperref[quiz:#1]{\textbf{#2}\enspace #3}\hfill\hyperref[quiz:#1]{\pageref*{quiz:#1}}\par}
+\newcommand{\bankhead}[2]{\noindent{\large\bfseries\color{myexampleti} #1}\hfill{\small #2}\par\smallskip{\color{myexampleti}\hrule}\smallskip}
+\noindent\begin{minipage}[t]{.476\linewidth}
+\bankhead{图像}{第4章 · 39题}
+{\fontsize{10pt}{13.6pt}\selectfont
+\bankentry{I01}{图01}{像素、位深与清晰度}
+\bankentry{I02}{图02}{灰度变换与截断}
+\bankentry{I03}{图03}{直方图与均衡化}
+\bankentry{I04}{图04}{差分、掩膜与逻辑运算}
+\bankentry{I05}{图05}{坐标变换和插值}
+\bankentry{I06}{图06}{噪声与空间滤波}
+\bankentry{I07}{图07}{频域、平滑与锐化}
+\bankentry{I08}{图08}{腐蚀、膨胀、开与闭}
+\bankentry{I09}{图09}{梯度与边缘方向}
+\bankentry{I10}{图10}{阈值、大津法和局部光照}
+\bankentry{I11}{图11}{区域生长、分裂与合并}
+\bankentry{I12}{图12}{近邻投票与概率判断}
+\bankentry{I13}{图13}{缺陷检测与特征选择}
+}
+\end{minipage}\hfill%
+\begin{minipage}[t]{.476\linewidth}
+\bankhead{视觉}{第2、3章及老师提示 · 39题}
+{\fontsize{10pt}{13.6pt}\selectfont
+\bankentry{V01}{视01}{从光源到执行机构}
+\bankentry{V02}{视02}{背光、暗场与反光表面}
+\bankentry{V03}{视03}{线阵、面阵与芯片读出}
+\bankentry{V04}{视04}{像元、靶面与物方分辨率}
+\bankentry{V05}{视05}{帧率、曝光与快门}
+\bankentry{V06}{视06}{视野、焦距、光圈与景深}
+\bankentry{V07}{视07}{镜头匹配与图像传输}
+\bankentry{V08}{视08}{四个坐标系与透视投影}
+\bankentry{V09}{视09}{镜头畸变与矫正方向}
+\bankentry{V10}{视10}{棋盘标定与参数个数}
+\bankentry{V11}{视11}{从角点、圆边到尺寸}
+\bankentry{V12}{视12}{抓取定位与持续纠偏}
+\bankentry{V13}{视13}{视觉伺服的两种反馈量}
+}
+\end{minipage}\par\bigskip
+\noindent\begin{minipage}[t]{.476\linewidth}
+\bankhead{控制}{第5章 · 36题}
+{\fontsize{10pt}{13.6pt}\selectfont
+\bankentry{K01}{控01}{开环、闭环和轨迹跟踪}
+\bankentry{K02}{控02}{齿数比和折算惯量}
+\bankentry{K03}{控03}{电流、力矩和反电势}
+\bankentry{K04}{控04}{传递函数看清输入输出}
+\bankentry{K05}{控05}{误差反馈与扰动通道}
+\bankentry{K06}{控06}{阻尼、响应速度与共振}
+\bankentry{K07}{控07}{阶跃、斜坡和稳态误差}
+\bankentry{K08}{控08}{多关节耦合与计算力矩}
+\bankentry{K09}{控09}{接触约束与柔顺装配}
+\bankentry{K10}{控10}{阻抗的质量、阻尼与刚度}
+\bankentry{K11}{控11}{阻抗与导纳的输入输出}
+\bankentry{K12}{控12}{力位混合与选择矩阵}
+}
+\end{minipage}\hfill%
+\begin{minipage}[t]{.476\linewidth}
+\bankhead{传感}{第2章 · 30题}
+{\fontsize{10pt}{13.6pt}\selectfont
+\bankentry{S01}{传01}{内部传感与外部传感}
+\bankentry{S02}{传02}{位移传感器与选型}
+\bankentry{S03}{传03}{绝对式码盘与分辨角}
+\bankentry{S04}{传04}{增量式编码器的三路波形}
+\bankentry{S05}{传05}{单轴力矩和腕部六维力}
+\bankentry{S06}{传06}{没有专用力传感器怎样估力}
+\bankentry{S07}{传07}{电涡流与红外接近觉}
+\bankentry{S08}{传08}{超声回波与单程距离}
+\bankentry{S09}{传09}{接触开关、压觉与滑觉}
+\bankentry{S10}{传10}{压阻阵列与触觉分布}
+}
+\end{minipage}\par\bigskip
+\begin{focusbox}{视觉伺服在哪一页？}
+看\hyperref[quiz:V12]{视12}对照第3章第95页的定位示例，再看\hyperref[quiz:V13]{视13}对照教材的两张反馈图。第5章第15页讲关节角度反馈。老师点名的两种视觉伺服方法在控制作业第5题有明确要求，详见\hyperref[ans:C5]{C5}。
+\end{focusbox}
+
+\input{chapters/quiz-layout}
+\begingroup
+\clearpage\pdfbookmark[1]{图像自测（13组）}{quiz-image}
+\input{chapters/quiz-image}
+\clearpage\pdfbookmark[1]{视觉自测（13组）}{quiz-vision}
+\input{chapters/quiz-vision}
+\clearpage\pdfbookmark[1]{控制自测（12组）}{quiz-control}
+\input{chapters/quiz-control}
+\clearpage\pdfbookmark[1]{传感自测（10组）}{quiz-sensing}
+\input{chapters/quiz-sensing}
+\clearpage\endgroup

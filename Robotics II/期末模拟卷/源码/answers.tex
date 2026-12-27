@@ -1,0 +1,65 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\edition}{卷图解答案}
+\newcommand{\footleft}{\hyperref[key]{返回答案速查}\quad 评分点供自评使用}
+\input{design}
+\input{questions}
+\newcommand{\solhead}[4]{\clearpage\gdef\topic{#1}\pdfbookmark[0]{#3}{page-#2}\phantomsection\label{sol:#2}\maintitle{#3}{#4}}
+\newcommand{\keyto}[2]{\hyperref[sol:#1]{#2}}
+\newcommand{\src}[1]{\par{\minitext\color{graytxt}#1\par}\medskip}
+\newcommand{\step}[2]{\par\medskip\noindent\hit{#1}\quad #2\par}
+\newcommand{\pit}[1]{\par\medskip\warn{易错点}\quad #1\par}
+\newcommand{\award}[1]{\par\medskip{\smalltext\color{graytxt}\textbf{评分参考}\quad #1\par}}
+\newcommand{\fb}[3]{\par\badge{#1}\enspace\hit{#2}\hfill{\minitext\color{graytxt}#3}\par\smallskip}
+\newcommand{\myquote}[1]{\shadebox{\smalltext #1}}
+\newcommand{\mcstart}[4]{\par\badge{#1}\enspace\strong{#2}\hfill\hit{选 #3}\par\smallskip
+ {\smalltext\getq{#1}\par}
+ \def\mcnum{#1}\def\mcchoice{#3}\def\mcsource{#4}}
+\newcommand{\optwhy}[2]{\par\smallskip\noindent\begin{minipage}[t]{.095\linewidth}
+\ifdefstring{\mcchoice}{#1}{\hit{#1\enspace 对}}{\warn{#1\enspace 错}}\end{minipage}\begin{minipage}[t]{.90\linewidth}\fontsize{11pt}{16.8pt}\selectfont\textbf{\op{\mcnum}{#1}}\quad #2\end{minipage}\par}
+\newcommand{\mchelp}[3]{\par\smallskip\begin{minipage}{.35\linewidth}\centering\includegraphics[width=.98\linewidth,height=3cm,keepaspectratio]{#1}\end{minipage}\hfill
+ \begin{minipage}{.61\linewidth}{\fontsize{10.8pt}{16pt}\selectfont\raggedright\hit{#2}\enspace #3\par}\captiontext{\mcsource}\end{minipage}\par\smallskip}
+\newcommand{\anssample}[1]{\shadebox{\strong{卷面示范}\quad #1}}
+\newcommand{\quickentry}[4]{\keyto{#1}{\textbf{#2}} & #3 & \keyto{#1}{第\pageref*{sol:#1}页} & #4\\}
+\begin{document}
+\newtopic{答案速查与自评}{key}\phantomsection\label{key}
+\maintitle{答案速查与自评}{满分 100 分}
+\noindent 先按本页核对，再点题号看图解。简答和计算按步骤给分。同义表述、等价公式或其他正确解法均可。题量、时长和分值为模拟安排。
+\minor{一\quad 填空题}{每空1分，共20分}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}\toprule
+题号 & 依次填入 & 题号 & 依次填入\\\midrule
+\keyto{1}{01} & 采样，量化 & \keyto{4}{06} & 旋转，平移\\
+\keyto{1}{02} & 256，190 & \keyto{7}{07} & 32，11.25\\
+\keyto{1}{03} & 开，闭 & \keyto{7}{08} & 力矩，$\mathrm{N\,m}$（牛顿米）\\
+\keyto{4}{04} & 小，大 & \keyto{9}{09} & $-3$，0\\
+\keyto{4}{05} & 0.05，6 & \keyto{9}{10} & $X(s)/F(s)$，1\\\bottomrule
+\end{tabularx}
+\minor{二\quad 单项选择题}{每题2分，共20分}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}\toprule
+题号 &\keyto{11}{11}&\keyto{11}{12}&\keyto{13}{13}&\keyto{13}{14}&\keyto{15}{15}&\keyto{15}{16}&\keyto{17}{17}&\keyto{17}{18}&\keyto{19}{19}&\keyto{19}{20}\\
+答案 &C&A&D&B&A&D&B&C&D&B\\\bottomrule
+\end{tabular*}
+\minor{三\quad 简答题}{每题6分，共24分}
+\begin{tabularx}{\linewidth}{@{}lXlr@{}}\toprule
+题号 & 自查关键词 & 图解 & 分值\\\midrule
+\quickentry{21}{21}{A领先四分之一周期，正转。计数、辨向、Z参考与掉电恢复。}{6}
+\quickentry{22}{22}{选乙。多姿态、对应点、共享内参与畸变、每张图的外参。}{6}
+\quickentry{23}{23}{乙为视觉闭环。PBVS 比位姿，IBVS 比图像特征。}{6}
+\quickentry{24}{24}{甲阻抗，乙导纳。恒力下静态偏移减半。}{6}\bottomrule
+\end{tabularx}
+\minor{四\quad 计算题}{按步骤自评，共36分}
+\begin{tabularx}{\linewidth}{@{}lXlr@{}}\toprule
+题号 & 关键结果 & 图解 & 分值\\\midrule
+\quickentry{25}{25}{$n=1/5$，速度通道 $5/(s+2)$，关节角通道 $1/[s(s+2)]$，闭环 $4/(s^2+2s+4)$。}{12}
+\quickentry{26}{26}{位置选 $x,y$，力选 $z$。恢复力 $-4\,\mathrm N$，平衡偏移 $+15\,\mathrm{mm}$。}{8}
+\quickentry{27}{27}{均值30，中值20。$G_x=160$，$G_y=100$，$G=260$，横向变化更强。}{8}
+\quickentry{28}{28}{主点 $(320,240)$，$f_x=800,\ f_y=900$。先后投到 $(240,300)$、$(280,270)$。}{8}\bottomrule
+\end{tabularx}
+\par\medskip\src{文中“第2章第几张”按 PPT 幻灯片顺序计。第3、4、5章采用课件 PDF 文件页序。第23题另列教材出处。}
+\renewcommand{\arraystretch}{1}
+\input{fill}
+\input{choice}
+\input{short}
+\input{calculation}
+\label{endmock}
+\end{document}

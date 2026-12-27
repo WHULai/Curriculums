@@ -1,0 +1,84 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\edition}{试卷}
+\newcommand{\footleft}{请在本卷作答，计算题保留过程和单位}
+\input{design}
+\input{questions}
+\newcommand{\fillq}[1]{\blockq{#1}\vfill}
+\newcommand{\mcq}[1]{\blockq{#1}\ifnum#1=13 \otsutable\fi
+ \smallskip\noindent\hspace*{.057\linewidth}\begin{minipage}[t]{.943\linewidth}
+ \renewcommand{\arraystretch}{.92}\begin{tabularx}{\linewidth}{@{}X X@{}}
+ \strong{A}\enspace \op{#1}{A} & \strong{B}\enspace \op{#1}{B}\\
+ \strong{C}\enspace \op{#1}{C} & \strong{D}\enspace \op{#1}{D}
+ \end{tabularx}\end{minipage}\par}
+\newcommand{\betweenq}{\vfill{\color{grid}\hrule height .4pt}\vfill}
+\newcommand{\markrow}[5]{\par\medskip\figline{\renewcommand{\arraystretch}{1.32}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}\toprule
+\strong{题号}& #1 & #2 & #3 & #4 & #5 \\\midrule
+\strong{选项}&\hspace{20mm}&\hspace{20mm}&\hspace{20mm}&\hspace{20mm}&\hspace{20mm}\\\bottomrule\end{tabular*}}}
+\newcommand{\writelines}[1]{\par\smallskip\foreach\i in {1,...,#1}{\vspace*{7.2mm}\par{\color{grid}\hrule height .33pt}}\par}
+\newcommand{\reasonspace}[1]{\par\medskip\noindent\textcolor{graytxt}{\smalltext 解答区\quad #1}\par\smallskip{\color{grid}\hrule}\par}
+\newcommand{\workspace}[1]{\reasonspace{#1}\vfill{\color{grid}\hrule}\par}
+\begin{document}
+\newtopic{一\quad 填空题}{1}
+\maintitle{机器人学 II\quad 期末模拟试卷}{满分 100 分}
+\noindent 姓名\ \underline{\hspace{30mm}}\quad 学号\ \underline{\hspace{39mm}}\hfill 建议用时\quad 120 分钟
+\shadebox{\smalltext 本卷为课程复习模拟题。单选题每题仅有一个正确答案，请填在所在页的答题栏。简答题可分点作答，计算题请写出关键步骤。题量、时间与分值均为模拟安排。}
+\figline{\renewcommand{\arraystretch}{1.2}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}\toprule
+题型 & 填空 & 单选 & 简答 & 计算 & 总分\\
+满分 & 20 & 20 & 24 & 36 & 100\\\midrule
+得分 &&&&&\\\bottomrule\end{tabular*}}
+\minor{一\quad 填空题}{每空1分，共20空，计20分}\medskip
+\fillq{1}\fillq{2}\fillq{3}\fillq{4}\fillq{5}\fillq{6}\fillq{7}\fillq{8}\fillq{9}\blockq{10}
+\newtopic{二\quad 单项选择题}{2}
+\maintitle{二\quad 单项选择题}{每题2分，共20分}
+\markrow{11}{12}{13}{14}{15}\vfill
+\mcq{11}\betweenq\mcq{12}\betweenq\mcq{13}\betweenq\mcq{14}\betweenq\mcq{15}
+\newtopic{二\quad 单项选择题（续）}{3}
+\maintitle{二\quad 单项选择题（续）}{第16至20题}
+\markrow{16}{17}{18}{19}{20}\vfill
+\mcq{16}\betweenq\mcq{17}\betweenq\mcq{18}\betweenq\mcq{19}\betweenq\mcq{20}
+\newtopic{三\quad 简答题}{4}
+\maintitle{三\quad 简答题}{每题6分，共24分}
+\medskip\blockq{21}\wave\askXXI\writelines{7}
+\vfill\blockq{22}\askXXII\writelines{8}
+\newtopic{三\quad 简答题（续）}{5}
+\maintitle{三\quad 简答题（续）}{第23、24题}
+\bigskip\blockq{23}\askXXIII\writelines{9}
+\vfill\blockq{24}\askXXIV\writelines{9}
+\newtopic{四\quad 计算题}{6}
+\maintitle{四\quad 计算题}{共36分}
+\minor{25\quad 单关节的传递函数}{12分}
+\getq{25}\motordata\askXXV
+\workspace{第（1）至（4）问}
+\newtopic{四\quad 计算题（续）}{7}
+\maintitle{26\quad 抛光轨迹与柔顺控制}{8分}
+\getq{26}
+\figline{\begin{tikzpicture}[x=1cm,y=.86cm,>=Latex,font=\small]
+\filldraw[fill=light,draw=navy](-3,0)--(2.4,0)--(3.7,1.2)--(-1.7,1.2)--cycle;
+\draw[very thick,sea,dashed,->](-2,.51)--(1.92,.51);
+\draw[fill=white,navy,thick](-.64,.51) rectangle (.64,.87);
+\draw[fill=grid,navy](-.22,.87) rectangle (.22,1.97);
+\draw[navy,->](-1.8,1.9)node[left]{抛光头}--(-.25,1.45);
+\node[above]at(2.75,1.2){板面};
+\draw[thick,->](5,.9)--(6.6,.9)node[right]{$x$};
+\draw[thick,->](5,.9)--(6.05,1.94)node[above]{$y$};
+\draw[thick,->](5,.9)--(5,-.31)node[right]{$z$};
+\end{tikzpicture}}
+\askXXVI
+\workspace{三问分别按题给条件作答}
+\newtopic{四\quad 计算题（续）}{8}
+\maintitle{27\quad 灰度窗口与边缘响应}{8分}
+\getq{27}\patchdata\askXXVII
+\reasonspace{可在空格中记录模板逐项相乘的结果}
+\figline{\begin{tikzpicture}[x=1.03cm,y=1.03cm]
+\foreach \x/\name in {0/x,5/y}{
+\draw[grid] (\x,0) grid[xstep=1.03cm,ystep=1.03cm] (\x+3,3);
+\node[above,navy] at(\x+1.5,3){$W$ 与 $S_{\name}$};
+}\end{tikzpicture}}
+\vfill{\color{grid}\hrule}
+\newtopic{四\quad 计算题（续）}{9}
+\maintitle{28\quad 相机内参与投影验证}{8分}
+\getq{28}\camdata\askXXVIII
+\workspace{请标明像素坐标的先后次序}
+\smallskip\hfill\strong{试卷结束}\quad{\smalltext 请核对题号、单位和正负号。}
+\label{endmock}
+\end{document}

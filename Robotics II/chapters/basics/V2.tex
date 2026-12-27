@@ -1,0 +1,38 @@
+\startwith{一张照片里的点为什么会跟着相机动？}{教材第395页式（15-59）到（15-64）。先从第3章第109页的相似三角形出发。}
+\beside{\begin{tikzpicture}[guidefont,x=1.2cm,y=1.2cm]
+ \draw[gray,->](-.35,0)--(6,0)node[right]{$Z$};
+ \draw[gray,->](0,-.3)--(0,3.2)node[above]{$X$};
+ \draw[myb,thick](0,0)--(5,2.5);
+ \draw[myexampleti,ultra thick](2,-.5)--(2,2.6);
+ \draw[myr,thick](5,0)--(5,2.5)node[midway,right]{$X$};
+ \fill[myr](2,1)circle(2pt)node[above left]{像点};
+ \fill[myr](5,2.5)circle(2pt)node[above]{空间点};
+ \draw[<->](0,-.37)--(2,-.37)node[midway,below]{1};
+ \draw[<->](0,-.95)--(5,-.95)node[midway,below]{$Z$};
+ \node[below left] at(0,0){光心};
+ \node[right] at(2,.55){$x$};
+\end{tikzpicture}}{从侧面看投影}{横向画的是往前的深度 $Z$，竖向画的是横向偏移 $X$。大三角形的高除以底为 $X/Z$，小三角形的高除以底是 $x/1$。它们相似，所以 $x=X/Z$。}
+\idea{把坐标变成一张图里的位置}站在相机后面，$X$ 指向右边，$Y$ 指向下边，$Z$ 沿镜头向前。用大写表示空间点，小写 $(x,y)$ 是它除以深度后的两个比值，叫归一化坐标，暂时不用数像素。
+\wordtable{
+$P=(X,Y,Z)^{\mathsf T}$ & 这个写法把三个数竖起来，表示同一个空间点。虽然目标在屋里静止，相机一动，从相机看它的三个数就变了。\\
+$v_x,v_y,v_z$ & 相机向右、向下、向前的平移速度，单位 $\mathrm{m/s}$。负数表示与对应箭头相反。\\
+$\omega_x,\omega_y,\omega_z$ & 绕三根轴的角速度，单位 $\mathrm{rad/s}$。拇指指向轴的正向，右手其余四指弯曲方向约定为正转。\\
+$v_c$ 和 $L$ & 把上面六个数按顺序竖排为 $v_c$。交互矩阵 $L$ 是一张转换表。第一行算像点的水平变化率 $\dot x$，第二行算竖直变化率 $\dot y$。\\}
+\tryone{同样向右偏 0.1 米，点在相机前方 1 米和 2 米时，像点分别偏多少？}{归一化横坐标分别为 $0.1/1=0.1$ 和 $0.1/2=0.05$。更远的点看上去离中心更近。}
+
+\readon{V2}{先看一个方向，再学怎么凑出六列}
+\picwide{3.5}{3-fov}{第3章讲义第65页。沿光线看远近关系。以下例子假设目标固定，相机自己移动。}
+\idea{如果只向右平移}一根柱子在你右边 $0.20\,\mathrm m$，深度为 2 m。你往右走 0.10 m 后，柱子相对你只偏右 0.10 m。像点从 $0.20/2=0.10$ 变成 $0.10/2=0.05$。所以相机向右，像点反而向左。写成变化率就是 $\dot X=-v_x$，$\dot x=-v_x/Z$。
+\idea{如果还沿镜头方向走}这时深度也会变。先把分式 $x=X/Z$ 改写成 $X=xZ$。乘积的变化率等于前一项变化率乘后一项，加前一项乘后一项变化率。因此
+\[
+ \dot X=\dot xZ+x\dot Z\quad\Rightarrow\quad
+ \dot x=\frac{\dot X-x\dot Z}{Z}.
+\]
+\noindent 只考虑平移就有 $\dot Z=-v_z$，所以 $\dot x=(-v_x+xv_z)/Z$。这一行已经能解 V3、V4 的平移题。
+\idea{转动时怎么展开叉乘？}叉乘符号 $\times$ 放在两个三维向量之间，结果仍有三个分量。先记第一项是“第二个乘第三个，减第三个乘第二个”。接下来循环换成 $3,1$ 和 $1,2$。
+\[
+ \omega\times P=\begin{bmatrix}\omega_yZ-\omega_zY\\
+ \omega_zX-\omega_xZ\\\omega_xY-\omega_yX\end{bmatrix}.
+\]
+\noindent 题目给的是 $-v-\omega\times P$。第二个负号要分给每一行，括号里的减号就变成加号。例如第一行 $-v_x-(\omega_yZ-\omega_zY)=-v_x-\omega_yZ+\omega_zY$。
+\tryone{若所有速度都为零，只有 $v_z$ 为正，且 $x>0$，像点远离中心还是靠近中心？}{由 $\dot x=xv_z/Z>0$ 可知它继续向右。相机靠近物体时物体在画面中变大，符合直觉。}

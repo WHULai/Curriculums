@@ -1,0 +1,51 @@
+\solhead{四\quad 计算题}{26}{26\quad 擦拭时，哪个方向管什么}{第1步，共2页}
+\src{第5章第89--95页。第（1）问3分，第（2）问3分，第（3）问2分，共8分。}
+\myquote{\getq{26}}
+\pairpic{4.2}{5-wall}{5-selector}{第5章第91、95页。原图举的是墙面例子，法向取 $y$。本题换成水平板，法向是 $z$，不能原样照抄矩阵。}
+\step{（1）先想象自己擦桌子}{手在桌上左右、前后移动，决定擦过哪些地方。手往下压的轻重，决定抹布与桌面的接触力。前两项是走什么路径，最后一项是压多重。}
+\figline{\begin{tikzpicture}[>=Latex,font=\small,line cap=round]
+\filldraw[draw=navy,fill=light](-3,0)--(1,0)--(2.3,1.5)--(-1.7,1.5)--cycle;
+\fill[navy](-.8,.65)circle(2pt);
+\draw[->,sea,very thick](-.8,.65)--(1.35,.65)node[right]{$x$ 控位};
+\draw[->,sea,very thick](-.8,.65)--(.15,1.8)node[above]{$y$ 控位};
+\draw[->,mud,very thick](-.8,.65)--(-.8,-.85)node[right]{$z$ 控力};
+\node[anchor=west,align=left]at(3,.75){先排 $x,\ y,\ z$ 三个方向\\[5pt]位置通道\quad $1,\ 1,\ 0$\\[5pt]力的通道\quad $0,\ 0,\ 1$};
+\end{tikzpicture}}
+\step{将三个开关写进矩阵}{对角线上从左上到右下依次对应 $x,y,z$。写1就让该方向的指令通过，写0就把它关掉。其他位置为0，表示不把一个轴的指令送去另一个轴。}
+\[
+ \boxed{S_p=\begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix}},\qquad
+ \boxed{S_f=\begin{bmatrix}0&0&0\\0&0&0\\0&0&1\end{bmatrix}} .
+\]
+\step{用一个向量核对}{把任意三项 $(a,b,c)^{\mathsf T}$ 送进去。位置矩阵留下 $(a,b,0)^{\mathsf T}$，力矩阵留下 $(0,0,c)^{\mathsf T}$。两路互补，所以 $S_p+S_f=I_3$。}
+\step{还没碰到板时}{此时题设要求三轴按位置接近，三个位置开关都开，故 $S_p=I_3=\operatorname{diag}(1,1,1)$。其中 $I_3$ 表示三阶单位矩阵。接触建立后再切换到上面的一对矩阵。}
+\shadebox{\strong{为什么要切换}\quad 假如估计的板面比真实板面低，工具仍执意走到估计的位置，实际压力可能过大。在接触法向用力反馈更符合抛光任务。}
+\award{两个接触时的选择矩阵各1分，接近时的位置选择矩阵1分。}
+
+\solhead{四\quad 计算题}{26b}{26\quad 恢复力为什么带负号}{第2步，共2页}
+\src{第5章第72、76、82--86页。两次一维试验独立，先看清各自怎样定义偏差和力。}
+\widepic{3.2}{5-targetforce}{第5章第76页。这里取目标减实际，用运动误差计算控制器应输出的力。}
+\step{（2）先统一单位和方向}{目标固定在0，目标速度、加速度也都是0。实际位置 $+5$ 毫米要先除以1000，换成 $+0.005$ 米。三种误差都按目标减实际计算。}
+\figline{\renewcommand{\arraystretch}{1.22}\begin{tabularx}{.99\linewidth}{@{}lXl@{}}\toprule
+哪一项 & 误差怎样求 & 对输出力的贡献\\\midrule
+弹簧 & $e=0-0.005=-0.005\,\mathrm m$ & $Ke=400(-0.005)=-2\,\mathrm N$\\
+阻尼 & $\dot e=0-0.05=-0.05\,\mathrm{m/s}$ & $B\dot e=20(-0.05)=-1\,\mathrm N$\\
+惯性 & $\ddot e=0-0.5=-0.5\,\mathrm{m/s^2}$ & $M\ddot e=2(-0.5)=-1\,\mathrm N$\\\bottomrule
+\end{tabularx}}
+\[
+ F=Ke+B\dot e+M\ddot e=(-2)+(-1)+(-1)=\boxed{-4\,\mathrm N}.
+\]
+\figline{\begin{tikzpicture}[>=Latex,font=\small]
+\draw[->,navy](-5,0)--(5,0)node[right]{$+z$};
+\draw[sea,thick](0,.36)--(0,-.32)node[below]{目标0};
+\filldraw[fill=light,draw=sky](2.65,-.29)rectangle(3.35,.29);
+\node[below] at(3,-.32){实际 $+5$ 毫米};
+\draw[very thick,mud,->](3,.69)--(-2,.69)node[midway,above]{控制器要求向负方向施力4牛顿};
+\end{tikzpicture}}
+\noindent 负号表示方向与规定的正向相反。题目若分开问大小和方向，要写“大小4牛顿，沿 $-z$ 方向”。
+\step{（3）现在是外力已知，反算最终偏移}{另一次试验中 $x=z-z_d$ 取实际减目标，输入为外力 $+6$ 牛顿。停稳时位置可以偏离零点，但此后不再移动，故速度和加速度都为0。}
+\[
+ M\ddot x+B\dot x+Kx=F_{\rm ext}\quad\Rightarrow\quad
+ 400x=6\quad\Rightarrow\quad x=\frac6{400}=0.015\,\mathrm m=\boxed{+15\,\mathrm{mm}} .
+\]
+\shadebox{\strong{把结果放回情景}\quad 施加正方向6牛顿时，手柄向正方向偏移15毫米。弹簧向反方向拉回6牛顿，合力为零。上一问的 $-4$ 牛顿来自另一时刻的运动状态，不能带进来。}
+\award{第（2）问单位和误差、三项代入、力的大小与方向各1分。第（3）问平衡方程与结果各1分。}
